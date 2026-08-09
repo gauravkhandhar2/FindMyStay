@@ -30,77 +30,115 @@ router.post("/register", async (req, res, next) => {
     } = req.body;
 
     const cleanUsername = username.trim();
-    const cleanEmail = email.trim();
+    const cleanEmail = email.trim().toLowerCase();
 
-    if (!cleanUsername || !cleanEmail || !password) {
-        return res.status(400).render("users/register", {
-            error: "Please complete all required fields.",
-            username: cleanUsername,
-            email: cleanEmail,
-            role: role === "host" ? "host" : "guest"
-        });
+    const renderRegisterError = (
+        message,
+        statusCode = 400
+    ) => {
+        return res.status(statusCode).render(
+            "users/register",
+            {
+                error: message,
+                username: cleanUsername,
+                email: cleanEmail,
+                role: role === "host" ? "host" : "guest"
+            }
+        );
+    };
+
+    // Basic validation
+    if (
+        !cleanUsername ||
+        !cleanEmail ||
+        !password
+    ) {
+        return renderRegisterError(
+            "Please complete all required fields."
+        );
     }
 
+    // Username validation
+    if (cleanUsername.length < 3) {
+        return renderRegisterError(
+            "Username must be at least 3 characters long."
+        );
+    }
+
+    // Password validation
+    if (password.length < 6) {
+        return renderRegisterError(
+            "Password must be at least 6 characters long."
+        );
+    }
+
+    // Email validation
+    const emailPattern =
+        /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(cleanEmail)) {
+        return renderRegisterError(
+            "Please enter a valid email address."
+        );
+    }
+
+    // Role validation
     if (!["guest", "host"].includes(role)) {
-        return res.status(400).render("users/register", {
-            error: "Please select a valid account type.",
-            username: cleanUsername,
-            email: cleanEmail,
-            role: "guest"
-        });
+        return renderRegisterError(
+            "Please select a valid account type."
+        );
     }
 
     try {
-        const existingUsername = await User.findOne({
-            username: cleanUsername
-        });
+        // Check username
+        const existingUsername =
+            await User.findOne({
+                username: cleanUsername
+            });
 
         if (existingUsername) {
-            return res.status(400).render(
-                "users/register",
-                {
-                    error: "That username is already in use.",
-                    username: cleanUsername,
-                    email: cleanEmail,
-                    role
-                }
+            return renderRegisterError(
+                "That username is already in use."
             );
         }
 
-        const existingEmail = await User.findOne({
-            email: cleanEmail
-        });
+        // Check email
+        const existingEmail =
+            await User.findOne({
+                email: cleanEmail
+            });
 
         if (existingEmail) {
-            return res.status(400).render(
-                "users/register",
-                {
-                    error: "That email address is already registered.",
-                    username: cleanUsername,
-                    email: cleanEmail,
-                    role
-                }
+            return renderRegisterError(
+                "That email address is already registered."
             );
         }
 
+        // Create user
         const newUser = new User({
             username: cleanUsername,
             email: cleanEmail,
             role
         });
 
-        const registeredUser = await User.register(
-            newUser,
-            password
-        );
+        // Passport Local Mongoose
+        const registeredUser =
+            await User.register(
+                newUser,
+                password
+            );
 
-        req.login(registeredUser, (err) => {
-            if (err) {
-                return next(err);
+        // Login after registration
+        req.login(
+            registeredUser,
+            (err) => {
+                if (err) {
+                    return next(err);
+                }
+
+                res.redirect("/listing");
             }
-
-            res.redirect("/listing");
-        });
+        );
     } catch (err) {
         next(err);
     }
@@ -134,14 +172,17 @@ router.post(
 // LOGOUT
 // ========================================
 
-router.get("/logout", (req, res, next) => {
-    req.logout((err) => {
-        if (err) {
-            return next(err);
-        }
+router.get(
+    "/logout",
+    (req, res, next) => {
+        req.logout((err) => {
+            if (err) {
+                return next(err);
+            }
 
-        res.redirect("/listing");
-    });
-});
+            res.redirect("/listing");
+        });
+    }
+);
 
 module.exports = router;
