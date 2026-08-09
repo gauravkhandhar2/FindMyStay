@@ -1,6 +1,9 @@
 <% layout("layouts/boilerplate") -%>
 
-<!-- HERO SECTION -->
+<!-- =========================================
+     HERO
+========================================= -->
+
 <section class="home-hero">
 
     <div class="hero-overlay"></div>
@@ -8,87 +11,106 @@
     <div class="container hero-content">
 
         <div class="hero-text">
-            <h1>Find your perfect stay</h1>
+
+            <span class="hero-eyebrow">
+                <i class="fa-solid fa-location-dot"></i>
+                Discover your next destination
+            </span>
+
+            <h1>
+                Find a stay<br>
+                worth remembering.
+            </h1>
 
             <p>
-                Explore unique places and create unforgettable memories.
+                Discover comfortable stays, beautiful destinations,
+                and places that feel like home.
             </p>
+
         </div>
 
+        <!-- Search -->
+        <form
+            action="/listing"
+            method="GET"
+            class="home-search"
+        >
 
-        <!-- SEARCH BOX -->
-        <form action="/listing" method="GET" class="home-search">
+            <!-- Destination -->
+            <div class="search-item">
 
-    <!-- Destination -->
-    <div class="search-item">
+                <i class="fa-solid fa-location-dot"></i>
 
-        <i class="fa-solid fa-location-dot"></i>
+                <div>
+                    <small>Destination</small>
 
-        <div>
-            <small>Destination</small>
+                    <input
+                        type="text"
+                        name="location"
+                        placeholder="Where are you going?"
+                        autocomplete="off"
+                    >
+                </div>
 
-            <input
-                type="text"
-                name="location"
-                placeholder="Where are you going?"
+            </div>
+
+            <!-- Minimum price -->
+            <div class="search-item">
+
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+
+                <div>
+                    <small>Minimum price</small>
+
+                    <input
+                        type="number"
+                        name="minPrice"
+                        placeholder="₹ Minimum"
+                        min="0"
+                        step="1"
+                    >
+                </div>
+
+            </div>
+
+            <!-- Maximum price -->
+            <div class="search-item">
+
+                <i class="fa-solid fa-wallet"></i>
+
+                <div>
+                    <small>Maximum price</small>
+
+                    <input
+                        type="number"
+                        name="maxPrice"
+                        placeholder="₹ Maximum"
+                        min="0"
+                        step="1"
+                    >
+                </div>
+
+            </div>
+
+            <!-- Search -->
+            <button
+                type="submit"
+                class="home-search-btn"
             >
-        </div>
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Search
+            </button>
+
+        </form>
 
     </div>
 
-
-    <!-- Minimum Price -->
-    <div class="search-item">
-
-        <i class="fa-solid fa-indian-rupee-sign"></i>
-
-        <div>
-            <small>Min Price</small>
-
-            <input
-                type="number"
-                name="minPrice"
-                placeholder="₹ Minimum"
-                min="0"
-            >
-        </div>
-
-    </div>
+</section>
 
 
-    <!-- Maximum Price -->
-    <div class="search-item">
-
-        <i class="fa-solid fa-wallet"></i>
-
-        <div>
-            <small>Max Price</small>
-
-            <input
-                type="number"
-                name="maxPrice"
-                placeholder="₹ Maximum"
-                min="0"
-            >
-        </div>
-
-    </div>
-
-
-    <!-- Search -->
-    <button type="submit" class="home-search-btn">
-
-        <i class="fa-solid fa-magnifying-glass"></i>
-
-        Search
-
-    </button>
-
-</form>
-
-
-
-<!-- FEATURED LISTINGS -->
+<!-- =========================================
+     FEATURED LISTINGS
+========================================= -->
 
 <section class="featured-section">
 
@@ -97,98 +119,145 @@
         <div class="section-header">
 
             <div>
-                <h2>Featured Listings</h2>
+                <span class="section-eyebrow">
+                    Explore
+                </span>
+
+                <h2>
+                    Featured stays
+                </h2>
 
                 <p>
-                    Handpicked stays for your next adventure
+                    Explore a selection of places ready for your next trip.
                 </p>
             </div>
 
-            <a href="/listing" class="view-all-btn">
-                View all listings
+            <a
+                href="/listing"
+                class="view-all-btn"
+            >
+                View all
                 <i class="fa-solid fa-arrow-right"></i>
             </a>
 
         </div>
 
 
-        <div class="row g-4">
+        <% if (listings && listings.length > 0) { %>
 
-            <% listings.forEach(listing => { %>
+            <div class="row g-4">
 
-                <div class="col-lg-3 col-md-6">
+                <% listings.forEach(listing => { %>
 
-                    <div class="home-listing-card">
+                    <div class="col-xl-3 col-lg-4 col-md-6">
 
-                        <div class="listing-image">
+                        <article class="home-listing-card">
 
-                            <img
-                                src="<%= listing.image %>"
-                                alt="<%= listing.title %>"
-                            >
+                            <!-- Image -->
+                            <div class="listing-image">
 
-                            <button class="wishlist-btn">
-                                <i class="fa-regular fa-heart"></i>
-                            </button>
+                                <a
+                                    href="/listing/<%= listing._id %>"
+                                    aria-label="View <%= listing.title %>"
+                                >
+                                    <img
+                                        src="<%= listing.image %>"
+                                        alt="<%= listing.title %>"
+                                        loading="lazy"
+                                    >
+                                </a>
 
-                            <div class="price-badge">
-                                ₹ <%= listing.price.toLocaleString("en-IN") %>
-                                <span>/ night</span>
-                            </div>
-
-                        </div>
-
-
-                        <div class="listing-info">
-
-                            <h3>
-                                <%= listing.title %>
-                            </h3>
-
-                            <p class="listing-location">
-
-                                <i class="fa-solid fa-location-dot"></i>
-
-                                <%= listing.location %>,
-                                <%= listing.country %>
-
-                            </p>
-
-
-                            <div class="listing-bottom">
-
-                                <span class="rating">
-                                    <i class="fa-solid fa-star"></i>
-                                    4.8
-                                </span>
-
-                                <span class="review-count">
-                                    (120 reviews)
-                                </span>
-
-                                <span class="property-type">
-                                    Stay
-                                </span>
+                                <div class="price-badge">
+                                    ₹ <%= Number(listing.price).toLocaleString("en-IN") %>
+                                    <span>/ night</span>
+                                </div>
 
                             </div>
 
-                        </div>
+
+                            <!-- Details -->
+                            <div class="listing-info">
+
+                                <h3>
+                                    <a
+                                        href="/listing/<%= listing._id %>"
+                                        class="text-decoration-none"
+                                    >
+                                        <%= listing.title %>
+                                    </a>
+                                </h3>
+
+                                <p class="listing-location">
+
+                                    <i class="fa-solid fa-location-dot"></i>
+
+                                    <%= listing.location %>,
+                                    <%= listing.country %>
+
+                                </p>
+
+                                <div class="listing-bottom">
+
+                                    <span class="property-type">
+                                        <i class="fa-solid fa-house me-1"></i>
+                                        Stay
+                                    </span>
+
+                                    <a
+                                        href="/listing/<%= listing._id %>"
+                                        class="listing-view-link"
+                                    >
+                                        View stay
+                                        <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </article>
 
                     </div>
 
+                <% }) %>
+
+            </div>
+
+        <% } else { %>
+
+            <div class="empty-home-state">
+
+                <div class="empty-search-icon">
+                    <i class="fa-solid fa-house-circle-exclamation"></i>
                 </div>
 
-            <% }) %>
+                <h3>
+                    No stays available yet
+                </h3>
 
-        </div>
+                <p>
+                    New properties will appear here as they become available.
+                </p>
+
+                <a
+                    href="/listing"
+                    class="btn btn-danger"
+                >
+                    Explore listings
+                </a>
+
+            </div>
+
+        <% } %>
 
     </div>
 
 </section>
 
 
-
-<!-- WHY CHOOSE US -->
+<!-- =========================================
+     SERVICE FEATURES
+========================================= -->
 
 <section class="features-section">
 
@@ -203,9 +272,9 @@
                 </div>
 
                 <div>
-                    <h4>Best Price Guarantee</h4>
+                    <h4>Trusted stays</h4>
                     <p>
-                        Find a lower price? We'll match it.
+                        Explore carefully presented properties.
                     </p>
                 </div>
 
@@ -219,9 +288,9 @@
                 </div>
 
                 <div>
-                    <h4>24/7 Customer Support</h4>
+                    <h4>Helpful support</h4>
                     <p>
-                        We're here whenever you need us.
+                        Get assistance whenever you need it.
                     </p>
                 </div>
 
@@ -235,9 +304,9 @@
                 </div>
 
                 <div>
-                    <h4>Flexible Booking</h4>
+                    <h4>Simple booking</h4>
                     <p>
-                        Free cancellation on selected stays.
+                        Choose your dates and book with ease.
                     </p>
                 </div>
 
@@ -251,9 +320,9 @@
                 </div>
 
                 <div>
-                    <h4>Secure Payments</h4>
+                    <h4>Secure account</h4>
                     <p>
-                        Book your stay with confidence.
+                        Your account information stays protected.
                     </p>
                 </div>
 
