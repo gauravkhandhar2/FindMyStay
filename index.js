@@ -1,270 +1,148 @@
 const express = require("express");
-const app = express();
 const mongoose = require("mongoose");
 const path = require("path");
 const ejsMate = require("ejs-mate");
 const methodOverride = require("method-override");
-
 const session = require("express-session");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
 
-const User = require("./models/user.js");
+const User = require("./models/user");
+const Listing = require("./models/app");
 
-const listingRoutes = require("./routes/listing.js");
-const authRoutes = require("./routes/auth.js");
-const reviewRoutes = require("./routes/review.js");
-const wishlistRoutes = require("./routes/wishlist.js");
-const bookingRoutes = require("./routes/booking.js");
+const listingRoutes = require("./routes/listing");
+const authRoutes = require("./routes/auth");
+const reviewRoutes = require("./routes/review");
+const wishlistRoutes = require("./routes/wishlist");
+const bookingRoutes = require("./routes/booking");
 
+const app = express();
 
-// ========================================
-// BASIC CONFIGURATION
-// ========================================
+const PORT = process.env.PORT || 8086;
+const MONGO_URL =
+    process.env.MONGO_URL || "mongodb://127.0.0.1:27017/list";
+
+const SESSION_SECRET =
+    process.env.SESSION_SECRET || "findmystaysecret";
+
+/* View engine */
 
 app.engine("ejs", ejsMate);
-
 app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
 
-app.set(
-    "views",
-    path.join(__dirname, "views")
-);
+/* Core middleware */
 
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(methodOverride("_method"));
+app.use(express.static(path.join(__dirname, "public")));
 
-// ========================================
-// MIDDLEWARE
-// ========================================
-
-app.use(
-    express.urlencoded({
-        extended: true
-    })
-);
-
-app.use(
-    methodOverride("_method")
-);
-
-app.use(
-    express.static(
-        path.join(__dirname, "public")
-    )
-);
-
-
-// ========================================
-// SESSION
-// ========================================
+/* Session */
 
 app.use(
     session({
-        secret: "findmystaysecret",
+        secret: SESSION_SECRET,
         resave: false,
-        saveUninitialized: false
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            sameSite: "lax",
+            maxAge: 1000 * 60 * 60 * 24 * 7
+        }
     })
 );
 
-
-// ========================================
-// PASSPORT
-// ========================================
+/* Authentication */
 
 app.use(passport.initialize());
-
 app.use(passport.session());
 
-passport.use(
-    new LocalStrategy(
-        User.authenticate()
-    )
-);
+passport.use(new LocalStrategy(User.authenticate()));
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
 
-passport.serializeUser(
-    User.serializeUser()
-);
-
-passport.deserializeUser(
-    User.deserializeUser()
-);
-
-
-// ========================================
-// CURRENT USER
-// ========================================
+/* Shared template data */
 
 app.use((req, res, next) => {
-
-    res.locals.currentUser =
-        req.user || null;
+    res.locals.currentUser = req.user || null;
 
     res.locals.search = {
         location: "",
         country: "",
         minPrice: "",
-        maxPrice: ""
+        maxPrice: "",
+        sort: ""
     };
 
     next();
-
 });
 
+/* Home */
 
-// ========================================
-// MONGODB
-// ========================================
-
-mongoose
-    .connect(
-        "mongodb://127.0.0.1:27017/list"
-    )
-    .then(() => {
-
-        console.log(
-            "MongoDB connected ✅"
-        );
-
-    })
-    .catch((err) => {
-
-        console.log(
-            "MongoDB connection error ❌"
-        );
-
-        console.log(err);
-
-    });
-
-
-// ========================================
-// HOME
-// ========================================
-
-app.get("/", async (req, res) => {
-
-    try {
-
-        const Listing =
-            require("./models/app.js");
-
-        const listings =
-            await Listing
-                .find({})
+app.get(
+    "/",
+    async (req, res, next) => {
+        try {
+            const listings = await Listing.find({})
+                .sort({ _id: -1 })
                 .limit(4);
 
-        res.render(
-            "home/index",
-            {
-                listings
-            }
-        );
-
-    } catch (err) {
-
-        console.log(
-            "Home page error:",
-            err
-        );
-
-        res
-            .status(500)
-            .send(
-                "Something went wrong"
-            );
-
+            res.render("home/index", { listings });
+        } catch (error) {
+            next(error);
+        }
     }
+);
 
+/* Routes */
+
+app.use("/", authRoutes);
+app.use("/listing", listingRoutes);
+app.use("/listing/:id/reviews", reviewRoutes);
+app.use("/wishlist", wishlistRoutes);
+app.use("/booking", bookingRoutes);
+
+/* 404 */
+
+app.use((req, res, next) => {
+    const error = new Error("Page not found");
+    error.statusCode = 404;
+    next(error);
 });
 
+/* Error handler */
 
-// ========================================
-// AUTH ROUTES
-// ========================================
+app.use((error, req, res, next) => {
+    console.error(error);
 
-app.use(
-    "/",
-    authRoutes
-);
+    const statusCode = error.statusCode || 500;
+    const message =
+        error.message || "Something went wrong.";
 
+    res.status(statusCode).render("error", {
+        statusCode,
+        message
+    });
+});
 
-// ========================================
-// LISTING ROUTES
-// ========================================
+/* Start application */
 
-app.use(
-    "/listing",
-    listingRoutes
-);
+async function startServer() {
+    try {
+        await mongoose.connect(MONGO_URL);
 
+        console.log("MongoDB connected");
 
-// ========================================
-// REVIEW ROUTES
-// ========================================
-
-app.use(
-    "/listing/:id/reviews",
-    reviewRoutes
-);
-
-
-// ========================================
-// WISHLIST ROUTES
-// ========================================
-
-app.use(
-    "/wishlist",
-    wishlistRoutes
-);
-
-
-// ========================================
-// BOOKING ROUTES
-// ========================================
-
-app.use(
-    "/booking",
-    bookingRoutes
-);
-
-
-// ========================================
-// ERROR HANDLER
-// ========================================
-
-app.use(
-    (err, req, res, next) => {
-
-        console.log(
-            "ERROR:",
-            err
-        );
-
-        const statusCode =
-            err.statusCode || 500;
-
-        const message =
-            err.message ||
-            "Something went wrong!";
-
-        res
-            .status(statusCode)
-            .send(message);
-
+        app.listen(PORT, () => {
+            console.log(
+                `Server running at http://localhost:${PORT}`
+            );
+        });
+    } catch (error) {
+        console.error("MongoDB connection failed:", error);
+        process.exit(1);
     }
-);
+}
 
-
-// ========================================
-// START SERVER
-// ========================================
-
-app.listen(
-    8086,
-    () => {
-
-        console.log(
-            "🚀 Server running at http://localhost:8086"
-        );
-
-    }
-);
+startServer();
