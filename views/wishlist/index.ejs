@@ -1,0 +1,92 @@
+<% layout("layouts/boilerplate") -%>
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <h1 class="fw-bold">
+            ❤️ My Wishlist
+        </h1>
+
+        <p class="text-muted">
+            Your saved stays.
+        </p>
+    </div>
+
+    <% if (listings.length > 0) { %>
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+
+            <% listings.forEach(li => { %>
+
+                <div class="col">
+
+                    <div class="card h-100 border-0 shadow-sm">
+
+                        <a
+                            href="/listing/<%= li._id %>"
+                            class="text-decoration-none text-dark"
+                        >
+
+                            <img
+                                src="<%= li.image %>"
+                                class="card-img-top"
+                                alt="<%= li.title %>"
+                                style="height: 230px; object-fit: cover;"
+                            >
+
+                            <div class="card-body">
+
+                                <h5 class="fw-semibold">
+                                    <%= li.title %>
+                                </h5>
+
+                                <p class="mb-1">
+                                    <strong>
+                                        ₹ <%= Number(li.price).toLocaleString("en-IN") %>
+                                    </strong>
+                                    / night
+                                </p>
+
+                                <p class="text-muted mb-0">
+                                    <i class="fa-solid fa-location-dot me-1"></i>
+                                    <%= li.location %>, <%= li.country %>
+                                </p>
+
+                            </div>
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    <% } else { %>
+
+        <div class="text-center py-5">
+
+            <i class="fa-regular fa-heart fa-3x text-muted mb-3"></i>
+
+            <h3 class="fw-bold">
+                Your wishlist is empty
+            </h3>
+
+            <p class="text-muted">
+                Save properties you like and they will appear here.
+            </p>
+
+            <a
+                href="/listing"
+                class="btn btn-dark mt-2"
+            >
+                Explore Listings
+            </a>
+
+        </div>
+
+    <% } %>
+
+</div>

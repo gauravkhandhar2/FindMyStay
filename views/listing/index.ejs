@@ -1,0 +1,491 @@
+<% layout("layouts/boilerplate") -%>
+
+<%
+const filters = search || {
+    location: "",
+    country: "",
+    minPrice: "",
+    maxPrice: ""
+};
+%>
+
+<!-- ========================================= -->
+<!-- PAGE HEADER -->
+<!-- ========================================= -->
+
+<div class="container py-5">
+
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+
+        <div>
+
+            <span class="badge bg-light text-dark border mb-2 px-3 py-2">
+                <i class="fa-solid fa-house me-1"></i>
+                StaySpace
+            </span>
+
+            <h1 class="fw-bold mb-2">
+                Explore All Stays
+            </h1>
+
+            <p class="text-muted mb-0">
+                Discover comfortable places to stay for your next trip.
+            </p>
+
+        </div>
+
+
+        <!-- CREATE LISTING -->
+
+        <div>
+
+           <a href="/listing/new" class="btn btn-dark px-4 py-2">
+                <i class="fa-solid fa-plus me-2"></i>
+                Create New Listing
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- SEARCH / FILTER CARD -->
+    <!-- ========================================= -->
+
+    <div class="card border-0 shadow-sm rounded-4 mb-5">
+
+        <div class="card-body p-4">
+
+            <div class="d-flex align-items-center mb-4">
+
+                <div
+                    class="bg-dark text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                    style="width: 42px; height: 42px;"
+                >
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+
+                <div>
+
+                    <h5 class="fw-bold mb-0">
+                        Find your stay
+                    </h5>
+
+                    <small class="text-muted">
+                        Search by destination and price
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <form
+                method="GET"
+                action="/listing"
+            >
+
+                <div class="row g-3 align-items-end">
+
+
+                    <!-- LOCATION -->
+
+                    <div class="col-12 col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            <i class="fa-solid fa-location-dot me-1"></i>
+                            Location
+                        </label>
+
+                        <input
+                            type="text"
+                            name="location"
+                            value="<%= filters.location %>"
+                            placeholder="e.g. Malibu"
+                            class="form-control form-control-lg"
+                        >
+
+                    </div>
+
+
+                    <!-- COUNTRY -->
+
+                    <div class="col-12 col-md-3">
+
+                        <label class="form-label fw-semibold">
+                            <i class="fa-solid fa-globe me-1"></i>
+                            Country
+                        </label>
+
+                        <input
+                            type="text"
+                            name="country"
+                            value="<%= filters.country %>"
+                            placeholder="e.g. United States"
+                            class="form-control form-control-lg"
+                        >
+
+                    </div>
+
+
+                    <!-- MIN PRICE -->
+
+                    <div class="col-6 col-md-2">
+
+                        <label class="form-label fw-semibold">
+                            Min Price
+                        </label>
+
+                        <div class="input-group input-group-lg">
+
+                            <span class="input-group-text bg-white">
+                                ₹
+                            </span>
+
+                            <input
+                                type="number"
+                                name="minPrice"
+                                value="<%= filters.minPrice %>"
+                                placeholder="Min"
+                                min="0"
+                                class="form-control"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- MAX PRICE -->
+
+                    <div class="col-6 col-md-2">
+
+                        <label class="form-label fw-semibold">
+                            Max Price
+                        </label>
+
+                        <div class="input-group input-group-lg">
+
+                            <span class="input-group-text bg-white">
+                                ₹
+                            </span>
+
+                            <input
+                                type="number"
+                                name="maxPrice"
+                                value="<%= filters.maxPrice %>"
+                                placeholder="Max"
+                                min="0"
+                                class="form-control"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SEARCH BUTTON -->
+
+                    <div class="col-12 col-md-1">
+
+                        <button
+                            type="submit"
+                            class="btn btn-danger btn-lg w-100"
+                            title="Search listings"
+                        >
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+
+            <!-- ACTIVE FILTERS -->
+
+            <% if (
+                filters.location ||
+                filters.country ||
+                filters.minPrice ||
+                filters.maxPrice
+            ) { %>
+
+                <div class="mt-4 pt-3 border-top">
+
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+
+                        <small class="text-muted fw-semibold me-1">
+                            Active filters:
+                        </small>
+
+
+                        <% if (filters.location) { %>
+
+                            <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                                <i class="fa-solid fa-location-dot me-1"></i>
+                                <%= filters.location %>
+                            </span>
+
+                        <% } %>
+
+
+                        <% if (filters.country) { %>
+
+                            <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                                <i class="fa-solid fa-globe me-1"></i>
+                                <%= filters.country %>
+                            </span>
+
+                        <% } %>
+
+
+                        <% if (filters.minPrice) { %>
+
+                            <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                                Min ₹<%= Number(filters.minPrice).toLocaleString("en-IN") %>
+                            </span>
+
+                        <% } %>
+
+
+                        <% if (filters.maxPrice) { %>
+
+                            <span class="badge rounded-pill bg-light text-dark border px-3 py-2">
+                                Max ₹<%= Number(filters.maxPrice).toLocaleString("en-IN") %>
+                            </span>
+
+                        <% } %>
+
+
+                        <a
+                            href="/listing"
+                            class="btn btn-sm btn-outline-dark ms-md-2"
+                        >
+                            <i class="fa-solid fa-xmark me-1"></i>
+                            Clear
+                        </a>
+
+                    </div>
+
+                </div>
+
+            <% } %>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- RESULTS HEADER -->
+    <!-- ========================================= -->
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-4">
+
+        <div>
+
+            <h4 class="fw-bold mb-1">
+                Available Stays
+            </h4>
+
+            <p class="text-muted mb-0">
+
+                <%= datalist.length %>
+
+                <% if (datalist.length === 1) { %>
+                    property
+                <% } else { %>
+                    properties
+                <% } %>
+
+                available
+
+            </p>
+
+        </div>
+
+
+        <div class="text-muted small">
+
+            <i class="fa-solid fa-shield-heart me-1"></i>
+            Comfortable stays for every journey
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- LISTINGS -->
+    <!-- ========================================= -->
+
+    <% if (datalist.length > 0) { %>
+
+
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
+
+            <% for (let li of datalist) { %>
+
+                <div class="col">
+
+                    <div class="card h-100 border-0 shadow-sm overflow-hidden rounded-4">
+
+                        <!-- IMAGE -->
+
+                        <a
+                            href="/listing/<%= li._id %>"
+                            class="text-decoration-none"
+                        >
+
+                            <div
+                                class="position-relative overflow-hidden"
+                                style="height: 240px;"
+                            >
+
+                                <img
+                                    src="<%= li.image %>"
+                                    class="w-100 h-100"
+                                    alt="<%= li.title %>"
+                                    style="object-fit: cover;"
+                                >
+
+
+                                <!-- IMAGE OVERLAY -->
+
+                                <div
+                                    class="position-absolute top-0 start-0 w-100 h-100"
+                                    style="background: linear-gradient(to bottom, rgba(0,0,0,.15), transparent 45%, rgba(0,0,0,.25));"
+                                ></div>
+
+
+                                <!-- HEART -->
+
+                                <div
+                                    class="position-absolute top-0 end-0 m-3 bg-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                                    style="width: 38px; height: 38px;"
+                                >
+
+                                    <i class="fa-regular fa-heart text-dark"></i>
+
+                                </div>
+
+                            </div>
+
+                        </a>
+
+
+                        <!-- DETAILS -->
+
+                        <div class="card-body p-3">
+
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+
+                                <h5 class="fw-bold mb-2 text-dark">
+
+                                    <%= li.title %>
+
+                                </h5>
+
+                            </div>
+
+
+                            <p class="text-muted small mb-2">
+
+                                <i class="fa-solid fa-location-dot me-1"></i>
+
+                                <%= li.location %>,
+                                <%= li.country %>
+
+                            </p>
+
+
+                            <div class="d-flex align-items-center justify-content-between">
+
+                                <div>
+
+                                    <span class="fw-bold text-dark">
+
+                                        ₹<%= Number(li.price).toLocaleString("en-IN") %>
+
+                                    </span>
+
+                                    <span class="text-muted small">
+                                        / night
+                                    </span>
+
+                                </div>
+
+
+                                <a
+                                    href="/listing/<%= li._id %>"
+                                    class="btn btn-sm btn-outline-dark rounded-pill px-3"
+                                >
+                                    View
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            <% } %>
+
+        </div>
+
+
+    <% } else { %>
+
+
+        <!-- ========================================= -->
+        <!-- NO RESULTS -->
+        <!-- ========================================= -->
+
+        <div class="card border-0 shadow-sm rounded-4">
+
+            <div class="card-body text-center py-5 px-4">
+
+                <div
+                    class="bg-light rounded-circle d-flex align-items-center justify-content-center mx-auto mb-4"
+                    style="width: 80px; height: 80px;"
+                >
+
+                    <i class="fa-solid fa-magnifying-glass fa-2x text-muted"></i>
+
+                </div>
+
+
+                <h3 class="fw-bold mb-2">
+                    No stays found
+                </h3>
+
+
+                <p class="text-muted mb-4">
+
+                    We couldn't find any listings matching your search.
+                    Try changing your location, country, or price range.
+
+                </p>
+
+
+                <a
+                    href="/listing"
+                    class="btn btn-dark px-4"
+                >
+                    <i class="fa-solid fa-rotate-left me-2"></i>
+                    View All Stays
+                </a>
+
+            </div>
+
+        </div>
+
+
+    <% } %>
+
+</div>

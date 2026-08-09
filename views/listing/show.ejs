@@ -1,0 +1,358 @@
+<% layout("layouts/boilerplate") -%>
+
+<div class="card border-0 shadow-sm overflow-hidden">
+
+    <!-- LISTING IMAGE -->
+    <img
+        src="<%= li.image %>"
+        class="card-img-top show-img"
+        alt="<%= li.title %>"
+    >
+
+    <div class="card-body p-4">
+
+        <!-- TITLE -->
+        <h2 class="fw-bold mb-2">
+            <%= li.title %>
+        </h2>
+
+        <!-- LOCATION -->
+        <p class="text-muted mb-3">
+            <i class="fa-solid fa-location-dot me-2"></i>
+            <%= li.location %>, <%= li.country %>
+        </p>
+
+        <!-- RATING -->
+        <div class="mb-3">
+
+            <% if (li.reviews && li.reviews.length > 0) { %>
+
+                <span class="text-warning">
+                    <% for (let i = 1; i <= 5; i++) { %>
+                        <% if (i <= 5) { %>
+                            <i class="fa-solid fa-star"></i>
+                        <% } %>
+                    <% } %>
+                </span>
+
+                <span class="text-muted ms-2">
+                    <%= li.reviews.length %>
+                    review<%= li.reviews.length === 1 ? "" : "s" %>
+                </span>
+
+            <% } else { %>
+
+                <span class="text-muted">
+                    <i class="fa-regular fa-star me-1"></i>
+                    No reviews yet
+                </span>
+
+            <% } %>
+
+        </div>
+
+        <!-- DESCRIPTION -->
+        <p class="card-text mb-4">
+            <%= li.description %>
+        </p>
+
+        <!-- PRICE -->
+        <h4 class="fw-bold mb-4">
+            ₹ <%= Number(li.price).toLocaleString("en-IN") %>
+
+            <small class="text-muted fs-6">
+                / night
+            </small>
+        </h4>
+
+        <!-- BOOK NOW -->
+        <div class="mb-4">
+
+            <% if (currentUser) { %>
+
+                <a
+                    href="/booking/new/<%= li._id %>"
+                    class="btn btn-danger px-4"
+                >
+                    <i class="fa-solid fa-calendar-check me-2"></i>
+                    Book Now
+                </a>
+
+            <% } else { %>
+
+                <a
+                    href="/login"
+                    class="btn btn-danger px-4"
+                >
+                    <i class="fa-solid fa-calendar-check me-2"></i>
+                    Login to Book
+                </a>
+
+            <% } %>
+
+        </div>
+
+        <hr>
+
+        <!-- REVIEW SECTION -->
+        <div class="mt-4">
+
+            <h4 class="fw-bold mb-3">
+                <i class="fa-solid fa-star text-warning me-2"></i>
+                Leave a Review
+            </h4>
+
+            <% if (currentUser) { %>
+
+                <form
+                    action="/listing/<%= li._id %>/reviews"
+                    method="POST"
+                >
+
+                    <div class="mb-3">
+
+                        <label
+                            for="rating"
+                            class="form-label fw-semibold"
+                        >
+                            Rating
+                        </label>
+
+                        <select
+                            name="review[rating]"
+                            id="rating"
+                            class="form-select"
+                            required
+                        >
+
+                            <option value="">
+                                Select rating
+                            </option>
+
+                            <option value="5">
+                                ★★★★★ — Excellent
+                            </option>
+
+                            <option value="4">
+                                ★★★★☆ — Very Good
+                            </option>
+
+                            <option value="3">
+                                ★★★☆☆ — Good
+                            </option>
+
+                            <option value="2">
+                                ★★☆☆☆ — Fair
+                            </option>
+
+                            <option value="1">
+                                ★☆☆☆☆ — Poor
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label
+                            for="comment"
+                            class="form-label fw-semibold"
+                        >
+                            Comment
+                        </label>
+
+                        <textarea
+                            name="review[comment]"
+                            id="comment"
+                            class="form-control"
+                            rows="4"
+                            placeholder="Write your review..."
+                            required
+                        ></textarea>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-dark px-4"
+                    >
+                        <i class="fa-solid fa-paper-plane me-2"></i>
+                        Submit Review
+                    </button>
+
+                </form>
+
+            <% } else { %>
+
+                <p class="text-muted">
+                    Please
+                    <a href="/login">
+                        log in
+                    </a>
+                    to leave a review.
+                </p>
+
+            <% } %>
+
+        </div>
+
+        <hr class="my-4">
+
+        <!-- REVIEWS LIST -->
+        <div>
+
+            <h4 class="fw-bold mb-3">
+                Guest Reviews
+            </h4>
+
+            <% if (li.reviews && li.reviews.length > 0) { %>
+
+                <% li.reviews.forEach(review => { %>
+
+                    <div class="card border-0 bg-light mb-3">
+
+                        <div class="card-body">
+
+                            <div class="mb-2">
+
+                                <span class="text-warning">
+
+                                    <% for (let i = 1; i <= 5; i++) { %>
+
+                                        <% if (i <= review.rating) { %>
+                                            <i class="fa-solid fa-star"></i>
+                                        <% } else { %>
+                                            <i class="fa-regular fa-star"></i>
+                                        <% } %>
+
+                                    <% } %>
+
+                                </span>
+
+                            </div>
+
+                            <p class="mb-0">
+                                <%= review.comment %>
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                <% }) %>
+
+            <% } else { %>
+
+                <p class="text-muted">
+                    No reviews yet. Be the first to leave a review!
+                </p>
+
+            <% } %>
+
+        </div>
+
+        <hr>
+
+        <!-- WISHLIST -->
+        <div class="mb-4">
+
+            <% if (currentUser) { %>
+
+                <%
+                    const isSaved =
+                        currentUser.wishlist &&
+                        currentUser.wishlist.some(
+                            id => id.toString() === li._id.toString()
+                        );
+                %>
+
+                <% if (isSaved) { %>
+
+                    <form
+                        method="POST"
+                        action="/wishlist/<%= li._id %>?_method=DELETE"
+                    >
+
+                        <button
+                            type="submit"
+                            class="btn btn-danger px-4"
+                        >
+                            <i class="fa-solid fa-heart me-2"></i>
+                            Remove from Wishlist
+                        </button>
+
+                    </form>
+
+                <% } else { %>
+
+                    <form
+                        method="POST"
+                        action="/wishlist/<%= li._id %>"
+                    >
+
+                        <button
+                            type="submit"
+                            class="btn btn-outline-danger px-4"
+                        >
+                            <i class="fa-regular fa-heart me-2"></i>
+                            Save to Wishlist
+                        </button>
+
+                    </form>
+
+                <% } %>
+
+            <% } else { %>
+
+                <a
+                    href="/login"
+                    class="btn btn-outline-danger px-4"
+                >
+                    <i class="fa-regular fa-heart me-2"></i>
+                    Login to Save
+                </a>
+
+            <% } %>
+
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="d-flex gap-2 flex-wrap mt-4">
+
+            <a
+                href="/listing/<%= li._id %>/edit"
+                class="btn btn-dark px-4"
+            >
+                <i class="fa-solid fa-pen-to-square me-2"></i>
+                Edit
+            </a>
+
+            <form
+                method="POST"
+                action="/listing/<%= li._id %>?_method=DELETE"
+            >
+
+                <button
+                    type="submit"
+                    class="btn btn-danger px-4"
+                >
+                    <i class="fa-solid fa-trash me-2"></i>
+                    Delete
+                </button>
+
+            </form>
+
+            <a
+                href="/listing"
+                class="btn btn-outline-secondary px-4"
+            >
+                <i class="fa-solid fa-arrow-left me-2"></i>
+                Back
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

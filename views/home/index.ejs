@@ -1,0 +1,266 @@
+<% layout("layouts/boilerplate") -%>
+
+<!-- HERO SECTION -->
+<section class="home-hero">
+
+    <div class="hero-overlay"></div>
+
+    <div class="container hero-content">
+
+        <div class="hero-text">
+            <h1>Find your perfect stay</h1>
+
+            <p>
+                Explore unique places and create unforgettable memories.
+            </p>
+        </div>
+
+
+        <!-- SEARCH BOX -->
+        <form action="/listing" method="GET" class="home-search">
+
+    <!-- Destination -->
+    <div class="search-item">
+
+        <i class="fa-solid fa-location-dot"></i>
+
+        <div>
+            <small>Destination</small>
+
+            <input
+                type="text"
+                name="location"
+                placeholder="Where are you going?"
+            >
+        </div>
+
+    </div>
+
+
+    <!-- Minimum Price -->
+    <div class="search-item">
+
+        <i class="fa-solid fa-indian-rupee-sign"></i>
+
+        <div>
+            <small>Min Price</small>
+
+            <input
+                type="number"
+                name="minPrice"
+                placeholder="₹ Minimum"
+                min="0"
+            >
+        </div>
+
+    </div>
+
+
+    <!-- Maximum Price -->
+    <div class="search-item">
+
+        <i class="fa-solid fa-wallet"></i>
+
+        <div>
+            <small>Max Price</small>
+
+            <input
+                type="number"
+                name="maxPrice"
+                placeholder="₹ Maximum"
+                min="0"
+            >
+        </div>
+
+    </div>
+
+
+    <!-- Search -->
+    <button type="submit" class="home-search-btn">
+
+        <i class="fa-solid fa-magnifying-glass"></i>
+
+        Search
+
+    </button>
+
+</form>
+
+
+
+<!-- FEATURED LISTINGS -->
+
+<section class="featured-section">
+
+    <div class="container">
+
+        <div class="section-header">
+
+            <div>
+                <h2>Featured Listings</h2>
+
+                <p>
+                    Handpicked stays for your next adventure
+                </p>
+            </div>
+
+            <a href="/listing" class="view-all-btn">
+                View all listings
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="row g-4">
+
+            <% listings.forEach(listing => { %>
+
+                <div class="col-lg-3 col-md-6">
+
+                    <div class="home-listing-card">
+
+                        <div class="listing-image">
+
+                            <img
+                                src="<%= listing.image %>"
+                                alt="<%= listing.title %>"
+                            >
+
+                            <button class="wishlist-btn">
+                                <i class="fa-regular fa-heart"></i>
+                            </button>
+
+                            <div class="price-badge">
+                                ₹ <%= listing.price.toLocaleString("en-IN") %>
+                                <span>/ night</span>
+                            </div>
+
+                        </div>
+
+
+                        <div class="listing-info">
+
+                            <h3>
+                                <%= listing.title %>
+                            </h3>
+
+                            <p class="listing-location">
+
+                                <i class="fa-solid fa-location-dot"></i>
+
+                                <%= listing.location %>,
+                                <%= listing.country %>
+
+                            </p>
+
+
+                            <div class="listing-bottom">
+
+                                <span class="rating">
+                                    <i class="fa-solid fa-star"></i>
+                                    4.8
+                                </span>
+
+                                <span class="review-count">
+                                    (120 reviews)
+                                </span>
+
+                                <span class="property-type">
+                                    Stay
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+
+<!-- WHY CHOOSE US -->
+
+<section class="features-section">
+
+    <div class="container">
+
+        <div class="features-grid">
+
+            <div class="feature-item">
+
+                <div class="feature-icon">
+                    <i class="fa-solid fa-shield-heart"></i>
+                </div>
+
+                <div>
+                    <h4>Best Price Guarantee</h4>
+                    <p>
+                        Find a lower price? We'll match it.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="feature-item">
+
+                <div class="feature-icon">
+                    <i class="fa-solid fa-headset"></i>
+                </div>
+
+                <div>
+                    <h4>24/7 Customer Support</h4>
+                    <p>
+                        We're here whenever you need us.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="feature-item">
+
+                <div class="feature-icon">
+                    <i class="fa-regular fa-calendar-check"></i>
+                </div>
+
+                <div>
+                    <h4>Flexible Booking</h4>
+                    <p>
+                        Free cancellation on selected stays.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="feature-item">
+
+                <div class="feature-icon">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+
+                <div>
+                    <h4>Secure Payments</h4>
+                    <p>
+                        Book your stay with confidence.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
