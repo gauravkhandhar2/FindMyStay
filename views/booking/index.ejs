@@ -1,184 +1,160 @@
 <% layout("layouts/boilerplate") -%>
 
-<div class="container py-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">
+        <i class="fa-solid fa-calendar-days me-2"></i>
+        My Bookings
+    </h2>
 
-        <h2 class="fw-bold mb-0">
-            <i class="fa-solid fa-calendar-days me-2"></i>
-            My Bookings
-        </h2>
-
-        <a
-            href="/listing"
-            class="btn btn-outline-secondary"
-        >
-            <i class="fa-solid fa-house me-2"></i>
-            Browse Listings
-        </a>
-
-    </div>
+</div>
 
 
-    <% if (!bookings || bookings.length === 0) { %>
+<% if (!bookings || bookings.length === 0) { %>
 
-        <div class="card border-0 shadow-sm">
+    <div class="card border-0 shadow-sm">
 
-            <div class="card-body text-center py-5">
+        <div class="card-body text-center py-5">
 
-                <i
-                    class="fa-regular fa-calendar-xmark fa-3x text-muted mb-3"
-                ></i>
+            <i
+                class="fa-regular fa-calendar-xmark fa-3x text-muted mb-3"
+            ></i>
 
-                <h4 class="fw-bold">
-                    No bookings yet
-                </h4>
+            <h4 class="fw-bold">
+                No bookings yet
+            </h4>
 
-                <p class="text-muted">
-                    You haven't booked any stays yet.
-                </p>
+            <p class="text-muted">
+                You haven't booked any stays yet.
+            </p>
 
-                <a
-                    href="/listing"
-                    class="btn btn-danger"
-                >
-                    <i class="fa-solid fa-compass me-2"></i>
-                    Explore Listings
-                </a>
-
-            </div>
+            <a
+                href="/listing"
+                class="btn btn-danger"
+            >
+                <i class="fa-solid fa-compass me-2"></i>
+                Explore Listings
+            </a>
 
         </div>
 
-    <% } else { %>
+    </div>
 
-        <div class="row g-4">
+<% } else { %>
 
-            <% bookings.forEach(booking => { %>
+    <div class="row g-4">
 
-                <div class="col-md-6 col-lg-4">
+        <% bookings.forEach(booking => { %>
 
-                    <div class="card border-0 shadow-sm h-100">
+            <div class="col-md-6 col-lg-4">
 
-                        <% if (booking.listing && booking.listing.image) { %>
+                <div class="card border-0 shadow-sm h-100">
 
-                            <img
-                                src="<%= booking.listing.image %>"
-                                class="card-img-top"
-                                style="height: 200px; object-fit: cover;"
-                                alt="<%= booking.listing.title %>"
-                            >
+                    <% if (booking.listing && booking.listing.image) { %>
+
+                        <img
+                            src="<%= booking.listing.image %>"
+                            class="card-img-top"
+                            style="height: 200px; object-fit: cover;"
+                            alt="<%= booking.listing.title %>"
+                        >
+
+                    <% } %>
+
+
+                    <div class="card-body">
+
+                        <h5 class="fw-bold">
+                            <%= booking.listing
+                                ? booking.listing.title
+                                : "Listing unavailable" %>
+                        </h5>
+
+
+                        <% if (booking.listing) { %>
+
+                            <p class="text-muted mb-2">
+
+                                <i class="fa-solid fa-location-dot me-2"></i>
+
+                                <%= booking.listing.location %>,
+                                <%= booking.listing.country %>
+
+                            </p>
 
                         <% } %>
 
 
-                        <div class="card-body">
-
-                            <h5 class="fw-bold">
-                                <%= booking.listing
-                                    ? booking.listing.title
-                                    : "Listing unavailable" %>
-                            </h5>
+                        <hr>
 
 
-                            <% if (booking.listing) { %>
+                        <p class="mb-2">
 
-                                <p class="text-muted mb-2">
+                            <strong>
+                                <i class="fa-solid fa-calendar-check me-2"></i>
+                                Check-in:
+                            </strong>
 
-                                    <i class="fa-solid fa-location-dot me-2"></i>
+                            <%= new Date(
+                                booking.checkIn
+                            ).toLocaleDateString("en-IN") %>
 
-                                    <%= booking.listing.location %>,
-                                    <%= booking.listing.country %>
-
-                                </p>
-
-                            <% } %>
-
-
-                            <hr>
+                        </p>
 
 
-                            <p class="mb-2">
+                        <p class="mb-2">
 
-                                <strong>
-                                    <i class="fa-solid fa-calendar-check me-2"></i>
-                                    Check-in:
-                                </strong>
+                            <strong>
+                                <i class="fa-solid fa-calendar-xmark me-2"></i>
+                                Check-out:
+                            </strong>
 
-                                <%= new Date(
-                                    booking.checkIn
-                                ).toLocaleDateString("en-IN") %>
+                            <%= new Date(
+                                booking.checkOut
+                            ).toLocaleDateString("en-IN") %>
 
-                            </p>
-
-
-                            <p class="mb-2">
-
-                                <strong>
-                                    <i class="fa-solid fa-calendar-xmark me-2"></i>
-                                    Check-out:
-                                </strong>
-
-                                <%= new Date(
-                                    booking.checkOut
-                                ).toLocaleDateString("en-IN") %>
-
-                            </p>
+                        </p>
 
 
-                            <p class="mb-2">
+                        <p class="mb-2">
 
-                                <strong>
-                                    <i class="fa-solid fa-users me-2"></i>
-                                    Guests:
-                                </strong>
+                            <strong>
+                                <i class="fa-solid fa-users me-2"></i>
+                                Guests:
+                            </strong>
 
-                                <%= booking.guests %>
+                            <%= booking.guests %>
 
-                            </p>
-
-
-                            <p class="fw-bold fs-5 mb-3">
-
-                                ₹ <%= Number(
-                                    booking.totalPrice
-                                ).toLocaleString("en-IN") %>
-
-                            </p>
+                        </p>
 
 
-                            <!-- BUTTONS -->
+                        <p class="fw-bold fs-5 mb-3">
 
-                            <div class="d-flex gap-2 flex-wrap">
+                            ₹ <%= Number(
+                                booking.totalPrice
+                            ).toLocaleString("en-IN") %>
 
-                                <!-- VIEW -->
-
-                                <a
-                                    href="/booking/<%= booking._id %>"
-                                    class="btn btn-dark"
-                                >
-                                    <i class="fa-solid fa-eye me-2"></i>
-                                    View Booking
-                                </a>
+                        </p>
 
 
-                                <!-- CANCEL -->
+                        <!-- BUTTONS -->
 
- <form
-    method="POST"
-    action="/booking/<%= booking._id %>/cancel"
-    onsubmit="return confirm('Are you sure you want to cancel this booking?');"
->
-    <button
-        type="submit"
-        class="btn btn-outline-danger"
-    >
-        <i class="fa-solid fa-calendar-xmark me-2"></i>
-        Cancel Booking
-    </button>
-</form>
+                        <div class="d-flex gap-2 flex-wrap">
 
-                            </div>
+                            <!-- VIEW -->
+
+                            <a
+                                href="/booking/<%= booking._id %>"
+                                class="btn btn-dark"
+                            >
+                                <i class="fa-solid fa-eye me-2"></i>
+                                View Booking
+                            </a>
+
+
+                            <!-- CANCEL -->
+
+                            <!-- Keep your existing Cancel Booking button/code here -->
 
                         </div>
 
@@ -186,10 +162,10 @@
 
                 </div>
 
-            <% }) %>
+            </div>
 
-        </div>
+        <% }) %>
 
-    <% } %>
+    </div>
 
-</div>
+<% } %>
