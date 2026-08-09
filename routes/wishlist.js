@@ -2,11 +2,12 @@ const express = require("express");
 const router = express.Router();
 
 const Listing = require("../models/app");
+
 const { isLoggedIn } = require("../utils/middleware");
 const wrapAsync = require("../utils/wrapAsync");
 
 // ========================================
-// SHOW MY WISHLIST
+// SHOW WISHLIST
 // ========================================
 
 router.get(
@@ -22,7 +23,7 @@ router.get(
 );
 
 // ========================================
-// SAVE LISTING
+// ADD TO WISHLIST
 // ========================================
 
 router.post(
@@ -32,29 +33,46 @@ router.post(
         const listing = await Listing.findById(req.params.id);
 
         if (!listing) {
-            return res.status(404).send("Listing not found");
+            return res.status(404).send(
+                "Listing not found."
+            );
         }
 
-        const user = req.user;
+        const alreadySaved = req.user.wishlist.some(
+            (listingId) =>
+                listingId.equals(listing._id)
+        );
 
-        if (!user.wishlist.some(id => id.equals(listing._id))) {
-            user.wishlist.push(listing._id);
-            await user.save();
+        if (!alreadySaved) {
+            req.user.wishlist.push(listing._id);
+            await req.user.save();
         }
 
-        res.redirect(`/listing/${listing._id}`);
+        res.redirect(
+            `/listing/${listing._id}`
+        );
     })
 );
 
 // ========================================
-// REMOVE LISTING
+// REMOVE FROM WISHLIST
 // ========================================
 
 router.delete(
     "/:id",
     isLoggedIn,
     wrapAsync(async (req, res) => {
-        req.user.wishlist.pull(req.params.id);
+        const listing = await Listing.findById(
+            req.params.id
+        );
+
+        if (!listing) {
+            return res.status(404).send(
+                "Listing not found."
+            );
+        }
+
+        req.user.wishlist.pull(listing._id);
 
         await req.user.save();
 
