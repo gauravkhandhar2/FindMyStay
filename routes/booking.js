@@ -9,6 +9,46 @@ const ExpressError = require("../utils/ExpressError");
 const { isLoggedIn } = require("../utils/middleware");
 
 // ========================================
+// HELPERS
+// ========================================
+
+const getValidDates = (checkIn, checkOut) => {
+    const startDate = new Date(checkIn);
+    const endDate = new Date(checkOut);
+
+    if (
+        Number.isNaN(startDate.getTime()) ||
+        Number.isNaN(endDate.getTime())
+    ) {
+        throw new ExpressError(
+            "Please select valid check-in and check-out dates.",
+            400
+        );
+    }
+
+    if (endDate <= startDate) {
+        throw new ExpressError(
+            "Check-out date must be after check-in date.",
+            400
+        );
+    }
+
+    return { startDate, endDate };
+};
+
+const findConflictingBooking = async (
+    listingId,
+    startDate,
+    endDate
+) => {
+    return Booking.findOne({
+        listing: listingId,
+        checkIn: { $lt: endDate },
+        checkOut: { $gt: startDate }
+    });
+};
+
+// ========================================
 // SHOW BOOKING FORM
 // ========================================
 
@@ -16,21 +56,18 @@ router.get(
     "/new/:listingId",
     isLoggedIn,
     wrapAsync(async (req, res) => {
-
         const listing = await Listing.findById(
             req.params.listingId
         );
 
         if (!listing) {
             throw new ExpressError(
-                "Listing not found",
+                "Listing not found.",
                 404
             );
         }
 
-        res.render("booking/form", {
-            listing
-        });
+        res.render("booking/form", { listing });
     })
 );
 
@@ -42,65 +79,52 @@ router.get(
     "/:listingId/availability",
     isLoggedIn,
     wrapAsync(async (req, res) => {
-
         const listing = await Listing.findById(
             req.params.listingId
         );
 
         if (!listing) {
-            return res.json({
+            return res.status(404).json({
                 available: false,
                 message: "Listing not found."
             });
         }
 
-        const { checkIn, checkOut } = req.query;
+        try {
+            const { startDate, endDate } =
+                getValidDates(
+                    req.query.checkIn,
+                    req.query.checkOut
+                );
 
-        const startDate = new Date(checkIn);
-        const endDate = new Date(checkOut);
+            const conflictingBooking =
+                await findConflictingBooking(
+                    listing._id,
+                    startDate,
+                    endDate
+                );
 
-        // Validate dates
-        if (
-            isNaN(startDate.getTime()) ||
-            isNaN(endDate.getTime())
-        ) {
+            if (conflictingBooking) {
+                return res.json({
+                    available: false,
+                    message:
+                        "This listing is not available for the selected dates."
+                });
+            }
+
             return res.json({
-                available: false,
-                message: "Please select valid dates."
-            });
-        }
-
-        // Check checkout
-        if (endDate <= startDate) {
-            return res.json({
-                available: false,
-                message: "Check-out must be after check-in."
-            });
-        }
-
-        // Find overlapping booking
-        const conflictingBooking = await Booking.findOne({
-            listing: listing._id,
-            checkIn: { $lt: endDate },
-            checkOut: { $gt: startDate }
-        });
-
-        if (conflictingBooking) {
-            return res.json({
-                available: false,
+                available: true,
                 message:
-                    "This listing is not available for the selected dates."
+                    "This listing is available."
+            });
+        } catch (error) {
+            return res.status(400).json({
+                available: false,
+                message: error.message
             });
         }
-
-        return res.json({
-            available: true,
-            message: "This listing is available!"
-        });
-
     })
 );
-
 
 // ========================================
 // CREATE BOOKING
@@ -110,87 +134,56 @@ router.post(
     "/:listingId",
     isLoggedIn,
     wrapAsync(async (req, res) => {
-
         const listing = await Listing.findById(
             req.params.listingId
         );
 
         if (!listing) {
             throw new ExpressError(
-                "Listing not found",
+                "Listing not found.",
                 404
             );
         }
 
-
-        // GET FORM DATA
+        const bookingData = req.body.booking || {};
 
         const {
             checkIn,
             checkOut,
             guests
-        } = req.body.booking;
+        } = bookingData;
 
-
-        // CONVERT DATES
-
-        const startDate = new Date(checkIn);
-        const endDate = new Date(checkOut);
-
-
-        // VALIDATE DATES
-
-        if (
-            isNaN(startDate.getTime()) ||
-            isNaN(endDate.getTime())
-        ) {
-            throw new ExpressError(
-                "Please enter valid dates",
-                400
+        const { startDate, endDate } =
+            getValidDates(
+                checkIn,
+                checkOut
             );
-        }
-
-
-        // CHECK CHECK-OUT
-
-        if (endDate <= startDate) {
-            throw new ExpressError(
-                "Check-out date must be after check-in date",
-                400
-            );
-        }
-
-
-        // CHECK GUESTS
 
         const guestCount = Number(guests);
 
-        if (!guestCount || guestCount < 1) {
+        if (
+            !Number.isInteger(guestCount) ||
+            guestCount < 1
+        ) {
             throw new ExpressError(
-                "Guests must be at least 1",
+                "Guests must be at least 1.",
                 400
             );
         }
 
-        // ========================================
-// CHECK AVAILABILITY
-// ========================================
+        const conflictingBooking =
+            await findConflictingBooking(
+                listing._id,
+                startDate,
+                endDate
+            );
 
-const conflictingBooking = await Booking.findOne({
-    listing: listing._id,
-    checkIn: { $lt: endDate },
-    checkOut: { $gt: startDate }
-});
-
-if (conflictingBooking) {
-    throw new ExpressError(
-        "This listing is not available for the selected dates.",
-        400
-    );
-}
-
-
-        // CALCULATE NIGHTS
+        if (conflictingBooking) {
+            throw new ExpressError(
+                "This listing is not available for the selected dates.",
+                400
+            );
+        }
 
         const millisecondsPerDay =
             1000 * 60 * 60 * 24;
@@ -200,42 +193,23 @@ if (conflictingBooking) {
             millisecondsPerDay
         );
 
-
-        // CALCULATE TOTAL PRICE
-
         const totalPrice =
             nights * Number(listing.price);
 
-
-        // CREATE BOOKING
-
-        const booking = new Booking({
+        const booking = await Booking.create({
             listing: listing._id,
             user: req.user._id,
             checkIn: startDate,
             checkOut: endDate,
             guests: guestCount,
-            totalPrice: totalPrice
+            totalPrice
         });
-
-
-        await booking.save();
-
-
-        console.log(
-            "BOOKING CREATED:",
-            booking._id
-        );
-
-
-        // REDIRECT
 
         res.redirect(
             `/booking/${booking._id}`
         );
     })
 );
-
 
 // ========================================
 // SHOW ONE BOOKING
@@ -245,43 +219,34 @@ router.get(
     "/:id",
     isLoggedIn,
     wrapAsync(async (req, res) => {
-
-        const booking = await Booking
-            .findById(req.params.id)
+        const booking = await Booking.findById(
+            req.params.id
+        )
             .populate("listing")
             .populate("user");
 
-
         if (!booking) {
             throw new ExpressError(
-                "Booking not found",
+                "Booking not found.",
                 404
             );
         }
 
-
-        // ONLY BOOKING OWNER CAN VIEW
-
         if (
+            !booking.user ||
             !booking.user._id.equals(req.user._id)
         ) {
             throw new ExpressError(
-                "You are not allowed to view this booking",
+                "You are not allowed to view this booking.",
                 403
             );
         }
-
 
         res.render("booking/show", {
             booking
         });
     })
 );
-
-
-// ========================================
-// CANCEL BOOKING
-// ========================================
 
 // ========================================
 // CANCEL BOOKING
@@ -291,39 +256,31 @@ router.post(
     "/:id/cancel",
     isLoggedIn,
     wrapAsync(async (req, res) => {
-
         const booking = await Booking.findById(
             req.params.id
         );
 
         if (!booking) {
             throw new ExpressError(
-                "Booking not found",
+                "Booking not found.",
                 404
             );
         }
 
-        // Only booking owner can cancel
         if (!booking.user.equals(req.user._id)) {
             throw new ExpressError(
-                "You are not allowed to cancel this booking",
+                "You are not allowed to cancel this booking.",
                 403
             );
         }
 
         await Booking.findByIdAndDelete(
-            req.params.id
-        );
-
-        console.log(
-            "BOOKING CANCELLED:",
-            req.params.id
+            booking._id
         );
 
         res.redirect("/booking");
     })
 );
-
 
 // ========================================
 // MY BOOKINGS
@@ -333,22 +290,16 @@ router.get(
     "/",
     isLoggedIn,
     wrapAsync(async (req, res) => {
-
-        const bookings = await Booking
-            .find({
-                user: req.user._id
-            })
+        const bookings = await Booking.find({
+            user: req.user._id
+        })
             .populate("listing")
-            .sort({
-                createdAt: -1
-            });
-
+            .sort({ createdAt: -1 });
 
         res.render("booking/index", {
             bookings
         });
     })
 );
-
 
 module.exports = router;
