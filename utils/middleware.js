@@ -11,7 +11,7 @@ const requireHost = (req, res, next) => {
         return res.redirect("/login");
     }
 
-    if (req.user.role !== "host") {
+    if (!req.user || req.user.role !== "host") {
         return res.status(403).send(
             "Access denied. Host account required."
         );
@@ -25,7 +25,7 @@ const requireGuest = (req, res, next) => {
         return res.redirect("/login");
     }
 
-    if (req.user.role !== "guest") {
+    if (!req.user || req.user.role !== "guest") {
         return res.status(403).send(
             "Guest account required."
         );
@@ -34,15 +34,16 @@ const requireGuest = (req, res, next) => {
     next();
 };
 
+// Backward-compatible aliases
 const isLoggedIn = requireLogin;
 const isHost = requireHost;
 const isGuest = requireGuest;
 
 module.exports = {
-    isLoggedIn,
-    isHost,
-    isGuest,
     requireLogin,
     requireHost,
-    requireGuest
+    requireGuest,
+    isLoggedIn,
+    isHost,
+    isGuest
 };
