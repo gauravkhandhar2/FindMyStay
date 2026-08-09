@@ -1,9 +1,4 @@
-// ========================================
-// LOGIN REQUIRED
-// ========================================
-
-const isLoggedIn = (req, res, next) => {
-
+const requireLogin = (req, res, next) => {
     if (!req.isAuthenticated()) {
         return res.redirect("/login");
     }
@@ -11,25 +6,7 @@ const isLoggedIn = (req, res, next) => {
     next();
 };
 
-
-// ========================================
-// HOST ONLY
-// ========================================
-
-const isHost = (req, res, next) => {
-
-    console.log("========== HOST CHECK ==========");
-    console.log("Authenticated:", req.isAuthenticated());
-    console.log(
-        "Username:",
-        req.user ? req.user.username : "No user"
-    );
-    console.log(
-        "Role:",
-        req.user ? req.user.role : "No role"
-    );
-    console.log("================================");
-
+const requireHost = (req, res, next) => {
     if (!req.isAuthenticated()) {
         return res.redirect("/login");
     }
@@ -43,13 +20,7 @@ const isHost = (req, res, next) => {
     next();
 };
 
-
-// ========================================
-// GUEST ONLY
-// ========================================
-
-const isGuest = (req, res, next) => {
-
+const requireGuest = (req, res, next) => {
     if (!req.isAuthenticated()) {
         return res.redirect("/login");
     }
@@ -63,13 +34,15 @@ const isGuest = (req, res, next) => {
     next();
 };
 
-
-// ========================================
-// EXPORT
-// ========================================
+const isLoggedIn = requireLogin;
+const isHost = requireHost;
+const isGuest = requireGuest;
 
 module.exports = {
     isLoggedIn,
     isHost,
-    isGuest
+    isGuest,
+    requireLogin,
+    requireHost,
+    requireGuest
 };
