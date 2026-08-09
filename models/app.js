@@ -1,69 +1,66 @@
 const mongoose = require("mongoose");
 
-const listingSchema = new mongoose.Schema({
+const listingSchema = new mongoose.Schema(
+    {
+        title: {
+            type: String,
+            required: true,
+            trim: true
+        },
 
-    title: {
-        type: String,
-        required: true
-    },
+        description: {
+            type: String,
+            required: true,
+            trim: true
+        },
 
-    description: {
-        type: String,
-        required: true
-    },
+        image: {
+            type: String,
+            required: true,
+            trim: true
+        },
 
-    image: {
-        type: String,
-        required: true
-    },
+        price: {
+            type: Number,
+            required: true,
+            min: 0
+        },
 
-    price: {
-        type: Number,
-        required: true
-    },
+        location: {
+            type: String,
+            required: true,
+            trim: true
+        },
 
-    location: {
-        type: String,
-        required: true
-    },
+        country: {
+            type: String,
+            required: true,
+            trim: true
+        },
 
-    country: {
-        type: String,
-        required: true
-    },
-
-    // ========================================
-    // LISTING OWNER
-    // ========================================
-
-    owner: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "User",
-        required: true
-    },
-
-    // ========================================
-    // REVIEWS
-    // ========================================
-
-    reviews: [
-        {
+        owner: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: "Review"
-        }
-    ],
+            ref: "User",
+            required: true
+        },
 
-    // ========================================
-    // WISHLIST
-    // ========================================
+        reviews: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "Review"
+            }
+        ],
 
-    wishlist: [
-        {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "Listing"
-        }
-    ]
-
-});
+        wishlist: [
+            {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "Listing"
+            }
+        ]
+    },
+    {
+        timestamps: true
+    }
+);
 
 module.exports = mongoose.model("Listing", listingSchema);
