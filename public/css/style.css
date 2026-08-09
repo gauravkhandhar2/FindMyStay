@@ -1,6 +1,7 @@
+
 /* =========================================================
-   DESIGN SYSTEM
-   ========================================================= */
+   FINDMYSTAY — DESIGN SYSTEM
+========================================================= */
 
 :root {
     --color-primary: #b85c38;
@@ -28,7 +29,7 @@
 
 /* =========================================================
    GLOBAL
-   ========================================================= */
+========================================================= */
 
 * {
     box-sizing: border-box;
@@ -85,91 +86,138 @@ h6 {
 
 /* =========================================================
    NAVBAR
-   ========================================================= */
+========================================================= */
 
 .navbar {
     min-height: 5rem;
     padding: 0.75rem 0;
 
-    background: rgba(255, 255, 255, 0.94) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
 
-    border-bottom: 1px solid rgba(231, 227, 222, 0.8);
+    border-bottom: 1px solid var(--color-border);
 
     box-shadow: var(--shadow-sm);
 
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-
-    transition: var(--transition);
 }
 
 .navbar-brand {
-    color: var(--color-primary) !important;
-
-    font-size: 1.45rem;
-    font-weight: 800;
-
-    letter-spacing: -0.02em;
-
-    transition: var(--transition);
-}
-
-.navbar-brand:hover {
-    color: var(--color-primary-dark) !important;
-    transform: translateY(-1px);
-}
-
-.navbar-brand i {
-    margin-right: 0.35rem;
-}
-
-.nav-link {
-    position: relative;
-
-    padding: 0.65rem 0.8rem !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
 
     color: var(--color-text) !important;
 
+    font-size: 1.35rem;
+    font-weight: 800;
+
+    letter-spacing: -0.03em;
+}
+
+.navbar-brand:hover {
+    color: var(--color-primary) !important;
+}
+
+.brand-icon {
+    width: 36px;
+    height: 36px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    background: var(--color-primary);
+    color: #fff;
+
     font-size: 0.95rem;
+
+    box-shadow: 0 6px 16px rgba(184, 92, 56, 0.22);
+}
+
+.navbar .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+
+    color: var(--color-text) !important;
+
+    font-size: 0.9rem;
     font-weight: 600;
+
+    border-radius: 10px;
 
     transition: var(--transition);
 }
 
-.nav-link:hover {
+.navbar .nav-link:hover {
     color: var(--color-primary) !important;
+    background: var(--color-primary-soft);
+
     transform: translateY(-1px);
 }
 
-.nav-link::after {
-    content: "";
-
-    position: absolute;
-    left: 50%;
-    bottom: 0.25rem;
-
-    width: 0;
-    height: 2px;
-
-    background: var(--color-primary);
-
-    transform: translateX(-50%);
-
-    transition: width 0.3s ease;
+.navbar .nav-link::after {
+    display: none;
 }
 
-.nav-link:hover::after {
-    width: 55%;
+.user-menu {
+    cursor: default;
+}
+
+.user-avatar {
+    width: 30px;
+    height: 30px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #f3f4f6;
+    color: #555;
+
+    font-size: 0.75rem;
+}
+
+.register-btn,
+.logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+
+    padding: 0.55rem 1rem;
+
+    border-radius: 10px;
+
+    font-weight: 600;
+}
+
+.register-btn:hover,
+.logout-btn:hover {
+    transform: translateY(-2px);
+}
+
+.register-btn {
+    border: none;
+}
+
+.register-btn:hover {
+    box-shadow: 0 7px 18px rgba(184, 92, 56, 0.22);
 }
 
 
 /* =========================================================
    BUTTONS
-   ========================================================= */
+========================================================= */
 
 .btn {
     border-radius: var(--radius-sm);
-
     font-weight: 600;
 
     transition: var(--transition);
@@ -189,8 +237,7 @@ h6 {
     background: var(--color-primary-dark);
     border-color: var(--color-primary-dark);
 
-    box-shadow:
-        0 8px 20px rgba(184, 92, 56, 0.22);
+    box-shadow: 0 8px 20px rgba(184, 92, 56, 0.22);
 }
 
 .btn-dark {
@@ -212,7 +259,7 @@ h6 {
 
 /* =========================================================
    GENERAL CARDS
-   ========================================================= */
+========================================================= */
 
 .card {
     border: 1px solid var(--color-border) !important;
@@ -233,7 +280,7 @@ h6 {
 
 /* =========================================================
    LISTING CARDS
-   ========================================================= */
+========================================================= */
 
 .row-card {
     margin-bottom: 2rem;
@@ -248,7 +295,6 @@ h6 {
 .row-card .card {
     border: none !important;
     background: transparent;
-
     box-shadow: none;
 }
 
@@ -304,11 +350,6 @@ h6 {
     color: var(--color-text);
 }
 
-
-/* =========================================================
-   LISTING IMAGE OVERLAY
-   ========================================================= */
-
 .card-img-overlay {
     opacity: 0;
 
@@ -327,8 +368,8 @@ h6 {
 
 
 /* =========================================================
-   LISTING PAGE SEARCH
-   ========================================================= */
+   LISTING SEARCH / FILTER
+========================================================= */
 
 .search-card,
 .filter-box {
@@ -353,20 +394,18 @@ h6 {
 .search-card .form-control:focus {
     border-color: var(--color-primary);
 
-    box-shadow:
-        0 0 0 3px rgba(184, 92, 56, 0.10);
+    box-shadow: 0 0 0 3px rgba(184, 92, 56, 0.10);
 }
 
 .search-main-btn {
     min-height: 48px;
-
     border-radius: var(--radius-sm);
 }
 
 
 /* =========================================================
    MODERN LISTING CARD
-   ========================================================= */
+========================================================= */
 
 .listing-card {
     overflow: hidden;
@@ -423,7 +462,7 @@ h6 {
 
 /* =========================================================
    WISHLIST / HEART
-   ========================================================= */
+========================================================= */
 
 .listing-heart,
 .wishlist-btn {
@@ -438,7 +477,6 @@ h6 {
     border-radius: 50%;
 
     background: rgba(255, 255, 255, 0.96);
-
     color: #333;
 
     box-shadow: var(--shadow-sm);
@@ -456,10 +494,11 @@ h6 {
 
 /* =========================================================
    PRICE BADGE
-   ========================================================= */
+========================================================= */
 
 .price-badge {
     position: absolute;
+
     left: 12px;
     bottom: 12px;
 
@@ -484,7 +523,7 @@ h6 {
 
 /* =========================================================
    LISTING INFORMATION
-   ========================================================= */
+========================================================= */
 
 .listing-info {
     padding: 1rem;
@@ -494,6 +533,15 @@ h6 {
     margin-bottom: 0.4rem;
 
     font-size: 1rem;
+}
+
+.listing-info h3 a {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.listing-info h3 a:hover {
+    color: var(--color-primary);
 }
 
 .listing-location {
@@ -539,10 +587,27 @@ h6 {
     color: var(--color-text-muted);
 }
 
+.listing-view-link {
+    margin-left: auto;
+
+    color: var(--color-text-muted);
+
+    font-size: 0.78rem;
+    font-weight: 700;
+
+    text-decoration: none;
+}
+
+.listing-view-link:hover {
+    color: var(--color-primary);
+
+    transform: translateX(2px);
+}
+
 
 /* =========================================================
    SHOW LISTING PAGE
-   ========================================================= */
+========================================================= */
 
 .show-img {
     width: 100%;
@@ -558,7 +623,7 @@ h6 {
 
 /* =========================================================
    FORMS
-   ========================================================= */
+========================================================= */
 
 form input,
 form textarea,
@@ -602,7 +667,7 @@ form select:focus,
 
 /* =========================================================
    AUTHENTICATION
-   ========================================================= */
+========================================================= */
 
 .auth-card {
     padding: 2.25rem;
@@ -637,7 +702,6 @@ form select:focus,
     border-radius: 50%;
 
     background: var(--color-primary-soft);
-
     color: var(--color-primary);
 
     font-size: 1.35rem;
@@ -682,7 +746,7 @@ form select:focus,
 
 /* =========================================================
    ALERTS
-   ========================================================= */
+========================================================= */
 
 .alert {
     border: none;
@@ -702,35 +766,8 @@ form select:focus,
 
 
 /* =========================================================
-   USER ACTIONS
-   ========================================================= */
-
-.register-btn,
-.logout-btn {
-    padding: 0.5rem 1.1rem;
-
-    border-radius: 999px;
-
-    font-weight: 600;
-
-    transition: var(--transition);
-}
-
-.register-btn:hover,
-.logout-btn:hover {
-    transform: translateY(-2px);
-}
-
-.user-name {
-    color: var(--color-text);
-
-    font-weight: 600;
-}
-
-
-/* =========================================================
    CREATE LISTING
-   ========================================================= */
+========================================================= */
 
 .create-listing-btn {
     transition: var(--transition);
@@ -745,7 +782,7 @@ form select:focus,
 
 /* =========================================================
    HOME HERO
-   ========================================================= */
+========================================================= */
 
 .home-hero {
     position: relative;
@@ -781,6 +818,24 @@ form select:focus,
     padding-top: 3rem;
 }
 
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 0.4rem;
+
+    margin-bottom: 1rem;
+
+    color: rgba(255, 255, 255, 0.9);
+
+    font-size: 0.78rem;
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+
+    text-transform: uppercase;
+}
+
 .hero-text h1 {
     max-width: 700px;
 
@@ -792,7 +847,7 @@ form select:focus,
 
     font-weight: 800;
 
-    line-height: 1.1;
+    line-height: 1.08;
 
     letter-spacing: -0.04em;
 }
@@ -810,7 +865,7 @@ form select:focus,
 
 /* =========================================================
    HOME SEARCH
-   ========================================================= */
+========================================================= */
 
 .home-search {
     display: flex;
@@ -902,6 +957,8 @@ form select:focus,
 
     padding: 0.9rem 1.4rem;
 
+    border: none;
+
     border-radius: 12px;
 
     background: var(--color-primary);
@@ -911,6 +968,8 @@ form select:focus,
     font-weight: 700;
 
     text-decoration: none;
+
+    cursor: pointer;
 
     transition: var(--transition);
 }
@@ -926,7 +985,7 @@ form select:focus,
 
 /* =========================================================
    FEATURED SECTION
-   ========================================================= */
+========================================================= */
 
 .featured-section {
     padding: 4rem 0;
@@ -956,6 +1015,21 @@ form select:focus,
     color: var(--color-text-muted);
 }
 
+.section-eyebrow {
+    display: inline-flex;
+
+    margin-bottom: 0.35rem;
+
+    color: var(--color-primary);
+
+    font-size: 0.78rem;
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+
+    text-transform: uppercase;
+}
+
 .view-all-btn {
     padding: 0.6rem 1rem;
 
@@ -979,7 +1053,7 @@ form select:focus,
 
 /* =========================================================
    HOME LISTING CARD
-   ========================================================= */
+========================================================= */
 
 .home-listing-card {
     height: 100%;
@@ -1024,14 +1098,10 @@ form select:focus,
     transform: scale(1.05);
 }
 
-.listing-info {
-    padding: 1rem;
-}
-
 
 /* =========================================================
    FEATURES
-   ========================================================= */
+========================================================= */
 
 .features-section {
     padding: 3rem 0;
@@ -1057,13 +1127,13 @@ form select:focus,
 }
 
 .feature-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
     width: 46px;
     min-width: 46px;
     height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
     border-radius: 12px;
 
@@ -1091,7 +1161,7 @@ form select:focus,
 
 /* =========================================================
    EMPTY STATES
-   ========================================================= */
+========================================================= */
 
 .empty-search-icon {
     display: flex;
@@ -1112,10 +1182,38 @@ form select:focus,
     font-size: 1.7rem;
 }
 
+.empty-home-state {
+    max-width: 520px;
+
+    margin: 2rem auto 0;
+
+    padding: 3rem 1.5rem;
+
+    text-align: center;
+
+    background: #fff;
+
+    border: 1px solid var(--color-border);
+
+    border-radius: 18px;
+
+    box-shadow: var(--shadow-sm);
+}
+
+.empty-home-state h3 {
+    margin: 1rem 0 0.5rem;
+}
+
+.empty-home-state p {
+    margin-bottom: 1.5rem;
+
+    color: var(--color-text-muted);
+}
+
 
 /* =========================================================
    FOOTER
-   ========================================================= */
+========================================================= */
 
 .f-info {
     width: 100%;
@@ -1172,6 +1270,7 @@ form select:focus,
 
 .f-info-social i:hover {
     color: var(--color-primary);
+
     transform: translateY(-3px);
 }
 
@@ -1181,18 +1280,20 @@ form select:focus,
 
 
 /* =========================================================
-   RESPONSIVE
-   ========================================================= */
+   RESPONSIVE — TABLET
+========================================================= */
 
 @media (max-width: 992px) {
 
     .home-search {
         flex-wrap: wrap;
+
         padding: 0.8rem;
     }
 
     .search-item {
         flex: 1;
+
         min-width: 160px;
     }
 
@@ -1208,32 +1309,63 @@ form select:focus,
 }
 
 
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 991.98px) {
+
+    .navbar-collapse {
+        margin-top: 1rem;
+
+        padding: 0.75rem;
+
+        background: #fff;
+
+        border: 1px solid var(--color-border);
+
+        border-radius: 14px;
+
+        box-shadow: var(--shadow-md);
+    }
+
+    .navbar-nav {
+        align-items: stretch !important;
+
+        gap: 0.25rem !important;
+    }
+
+    .navbar .nav-link {
+        width: 100%;
+
+        padding: 0.7rem 0.8rem !important;
+    }
+
+    .register-btn,
+    .logout-btn {
+        width: 100%;
+
+        margin-top: 0.25rem;
+    }
+}
+
+
 @media (max-width: 768px) {
 
     .navbar {
         min-height: 4.5rem;
     }
 
-    .navbar-nav {
-        padding-top: 0.75rem;
-    }
-
-    .nav-link {
-        padding: 0.65rem 0 !important;
-    }
-
-    .nav-link::after {
-        left: 0;
-
-        transform: none;
-    }
-
-    .nav-link:hover::after {
-        width: 45px;
-    }
-
     .home-hero {
         min-height: 600px;
+    }
+
+    .hero-text h1 {
+        font-size: 2.3rem;
+    }
+
+    .hero-text p {
+        font-size: 1rem;
     }
 
     .home-search {
@@ -1246,6 +1378,7 @@ form select:focus,
         padding: 0.8rem;
 
         border-right: none;
+
         border-bottom: 1px solid var(--color-border);
     }
 
