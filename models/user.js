@@ -2,11 +2,27 @@ const mongoose = require("mongoose");
 const passportLocalMongoose = require("passport-local-mongoose");
 
 const userSchema = new mongoose.Schema({
+
     email: {
         type: String,
         required: true,
         unique: true
     },
+
+    // ========================================
+    // USER ROLE
+    // ========================================
+
+    role: {
+        type: String,
+        enum: ["guest", "host"],
+        default: "guest",
+        required: true
+    },
+
+    // ========================================
+    // WISHLIST
+    // ========================================
 
     wishlist: [
         {
@@ -14,6 +30,7 @@ const userSchema = new mongoose.Schema({
             ref: "Listing"
         }
     ]
+
 });
 
 userSchema.plugin(

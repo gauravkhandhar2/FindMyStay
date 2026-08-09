@@ -4,17 +4,21 @@ const router = express.Router();
 const passport = require("passport");
 const User = require("../models/user");
 
+
 // ========================================
 // REGISTER PAGE
 // GET /register
 // ========================================
 
 router.get("/register", (req, res) => {
+
     res.render("users/register", {
         error: null,
         username: "",
-        email: ""
+        email: "",
+        role: "guest"
     });
+
 });
 
 
@@ -25,54 +29,122 @@ router.get("/register", (req, res) => {
 
 router.post("/register", async (req, res, next) => {
 
-    // Keep these outside try
-    const { username, email, password } = req.body;
+    const {
+        username,
+        email,
+        password,
+        role
+    } = req.body;
+
+    console.log("========== REGISTRATION ==========");
+    console.log("Username:", username);
+    console.log("Email:", email);
+    console.log("Selected role:", role);
+    console.log("==================================");
 
     try {
 
-        // Create new user
+        // Only allow valid roles
+        if (role !== "guest" && role !== "host") {
+
+            return res.status(400).render(
+                "users/register",
+                {
+                    error: "Please select Guest or Host.",
+                    username: username || "",
+                    email: email || "",
+                    role: "guest"
+                }
+            );
+
+        }
+
+
+        // ========================================
+        // CREATE USER
+        // ========================================
+
         const newUser = new User({
-            username,
-            email
+            username: username,
+            email: email,
+            role: role
         });
 
-        // Register user with Passport-Local-Mongoose
-        const registeredUser = await User.register(
-            newUser,
-            password
+
+        console.log(
+            "Creating user with role:",
+            newUser.role
         );
 
-        console.log("User registered successfully:", username);
 
-        // Login automatically after registration
-        req.login(registeredUser, (err) => {
+        // ========================================
+        // REGISTER WITH PASSPORT
+        // ========================================
 
-            if (err) {
-                return next(err);
+        const registeredUser =
+            await User.register(
+                newUser,
+                password
+            );
+
+
+        console.log(
+            "USER REGISTERED:",
+            registeredUser.username
+        );
+
+        console.log(
+            "SAVED ROLE:",
+            registeredUser.role
+        );
+
+
+        // ========================================
+        // LOGIN AUTOMATICALLY
+        // ========================================
+
+        req.login(
+            registeredUser,
+            (err) => {
+
+                if (err) {
+                    return next(err);
+                }
+
+                res.redirect("/listing");
+
             }
-
-            res.redirect("/listing");
-        });
+        );
 
     } catch (err) {
 
-        console.log("Registration error:", err.message);
+        console.log(
+            "Registration error:",
+            err.message
+        );
 
-        // Duplicate username/email
-        let message =
-            "Username or email already exists. Please try another one.";
 
-        // Send user back to registration page
-        res.status(400).render("users/register", {
+        res.status(400).render(
+            "users/register",
+            {
+                error:
+                    "Username or email already exists. Please try another one.",
 
-            error: message,
+                username:
+                    username || "",
 
-            // Keep entered values
-            username: username || "",
-            email: email || ""
+                email:
+                    email || "",
 
-        });
+                role:
+                    role === "host"
+                        ? "host"
+                        : "guest"
+            }
+        );
+
     }
+
 });
 
 
@@ -98,13 +170,24 @@ router.get("/login", (req, res) => {
 router.post(
     "/login",
 
-    passport.authenticate("local", {
-        failureRedirect: "/login"
-    }),
+    passport.authenticate(
+        "local",
+        {
+            failureRedirect: "/login"
+        }
+    ),
 
     (req, res) => {
 
-        console.log("User logged in:", req.user.username);
+        console.log(
+            "User logged in:",
+            req.user.username
+        );
+
+        console.log(
+            "User role:",
+            req.user.role
+        );
 
         res.redirect("/listing");
 
@@ -117,20 +200,30 @@ router.post(
 // GET /logout
 // ========================================
 
-router.get("/logout", (req, res, next) => {
+router.get(
+    "/logout",
+    (req, res, next) => {
 
-    req.logout((err) => {
+        req.logout((err) => {
 
-        if (err) {
-            return next(err);
-        }
+            if (err) {
+                return next(err);
+            }
 
-        console.log("User logged out");
+            console.log(
+                "User logged out"
+            );
 
-        res.redirect("/listing");
-    });
+            res.redirect("/listing");
 
-});
+        });
 
+    }
+);
+
+
+// ========================================
+// EXPORT
+// ========================================
 
 module.exports = router;

@@ -1,154 +1,166 @@
 <% layout("layouts/boilerplate") -%>
 
-<div class="container py-4">
+<div class="row justify-content-center">
 
-    <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
 
-        <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow-sm overflow-hidden">
 
-            <div class="card border-0 shadow-sm overflow-hidden">
+            <!-- Listing Image -->
+            <img
+                src="<%= listing.image %>"
+                class="card-img-top"
+                alt="<%= listing.title %>"
+                style="height: 280px; object-fit: cover;"
+            >
 
-                <!-- Listing Image -->
-                <img
-                    src="<%= listing.image %>"
-                    class="card-img-top"
-                    alt="<%= listing.title %>"
-                    style="height: 280px; object-fit: cover;"
+            <div class="card-body p-4">
+
+                <!-- Heading -->
+                <h2 class="fw-bold mb-2">
+                    <i class="fa-solid fa-calendar-check text-danger me-2"></i>
+                    Book Your Stay
+                </h2>
+
+                <!-- Listing Name -->
+                <h5 class="text-muted mb-4">
+                    <%= listing.title %>
+                </h5>
+
+                <!-- Location -->
+                <p class="text-muted mb-3">
+                    <i class="fa-solid fa-location-dot me-2"></i>
+                    <%= listing.location %>, <%= listing.country %>
+                </p>
+
+                <!-- Price -->
+                <div class="bg-light rounded p-3 mb-4">
+
+                    <span class="fw-bold fs-4">
+                        ₹ <%= Number(listing.price).toLocaleString("en-IN") %>
+                    </span>
+
+                    <span class="text-muted">
+                        / night
+                    </span>
+
+                </div>
+
+                <!-- Booking Form -->
+                <form
+                    action="/booking/<%= listing._id %>"
+                    method="POST"
+                    id="bookingForm"
                 >
 
-                <div class="card-body p-4">
+                    <!-- Check In -->
+                    <div class="mb-3">
 
-                    <!-- Heading -->
-                    <h2 class="fw-bold mb-2">
-                        <i class="fa-solid fa-calendar-check text-danger me-2"></i>
-                        Book Your Stay
-                    </h2>
+                        <label
+                            for="checkIn"
+                            class="form-label fw-semibold"
+                        >
+                            <i class="fa-solid fa-calendar-days me-1"></i>
+                            Check-in
+                        </label>
 
-                    <!-- Listing Name -->
-                    <h5 class="text-muted mb-4">
-                        <%= listing.title %>
-                    </h5>
-
-
-                    <!-- Location -->
-                    <p class="text-muted mb-3">
-                        <i class="fa-solid fa-location-dot me-2"></i>
-                        <%= listing.location %>, <%= listing.country %>
-                    </p>
-
-
-                    <!-- Price -->
-                    <div class="bg-light rounded p-3 mb-4">
-
-                        <span class="fw-bold fs-4">
-                            ₹ <%= Number(listing.price).toLocaleString("en-IN") %>
-                        </span>
-
-                        <span class="text-muted">
-                            / night
-                        </span>
+                        <input
+                            type="date"
+                            id="checkIn"
+                            name="booking[checkIn]"
+                            class="form-control"
+                            required
+                        >
 
                     </div>
 
+                    <!-- Check Out -->
+                    <div class="mb-3">
 
-                    <!-- Booking Form -->
-                    <form
-                        action="/booking/<%= listing._id %>"
-                        method="POST"
-                    >
+                        <label
+                            for="checkOut"
+                            class="form-label fw-semibold"
+                        >
+                            <i class="fa-solid fa-calendar-days me-1"></i>
+                            Check-out
+                        </label>
 
-                        <!-- Check In -->
-                        <div class="mb-3">
+                        <input
+                            type="date"
+                            id="checkOut"
+                            name="booking[checkOut]"
+                            class="form-control"
+                            required
+                        >
 
-                            <label
-                                for="checkIn"
-                                class="form-label fw-semibold"
-                            >
-                                <i class="fa-solid fa-calendar-days me-1"></i>
-                                Check-in
-                            </label>
+                    </div>
 
-                            <input
-                                type="date"
-                                id="checkIn"
-                                name="booking[checkIn]"
-                                class="form-control"
-                                required
-                            >
+                    <!-- Guests -->
+                    <div class="mb-4">
 
-                        </div>
+                        <label
+                            for="guests"
+                            class="form-label fw-semibold"
+                        >
+                            <i class="fa-solid fa-users me-1"></i>
+                            Number of Guests
+                        </label>
 
+                        <input
+                            type="number"
+                            id="guests"
+                            name="booking[guests]"
+                            class="form-control"
+                            min="1"
+                            value="1"
+                            required
+                        >
 
-                        <!-- Check Out -->
-                        <div class="mb-3">
+                    </div>
 
-                            <label
-                                for="checkOut"
-                                class="form-label fw-semibold"
-                            >
-                                <i class="fa-solid fa-calendar-days me-1"></i>
-                                Check-out
-                            </label>
+                    <!-- Availability Message -->
+                    <div
+                        id="availabilityMessage"
+                        class="alert d-none"
+                        role="alert"
+                    ></div>
 
-                            <input
-                                type="date"
-                                id="checkOut"
-                                name="booking[checkOut]"
-                                class="form-control"
-                                required
-                            >
+                    <!-- Buttons -->
+                    <div class="d-flex gap-2 flex-wrap">
 
-                        </div>
+                        <!-- Check Availability -->
+                        <button
+                            type="button"
+                            id="checkAvailabilityBtn"
+                            class="btn btn-outline-danger px-4"
+                        >
+                            <i class="fa-solid fa-magnifying-glass me-2"></i>
+                            Check Availability
+                        </button>
 
+                        <!-- Confirm Booking -->
+                        <button
+                            type="submit"
+                            id="confirmBookingBtn"
+                            class="btn btn-danger px-4"
+                            disabled
+                        >
+                            <i class="fa-solid fa-calendar-check me-2"></i>
+                            Confirm Booking
+                        </button>
 
-                        <!-- Guests -->
-                        <div class="mb-4">
+                        <!-- Cancel -->
+                        <a
+                            href="/listing/<%= listing._id %>"
+                            class="btn btn-outline-secondary px-4"
+                        >
+                            <i class="fa-solid fa-arrow-left me-2"></i>
+                            Cancel
+                        </a>
 
-                            <label
-                                for="guests"
-                                class="form-label fw-semibold"
-                            >
-                                <i class="fa-solid fa-users me-1"></i>
-                                Number of Guests
-                            </label>
+                    </div>
 
-                            <input
-                                type="number"
-                                id="guests"
-                                name="booking[guests]"
-                                class="form-control"
-                                min="1"
-                                value="1"
-                                required
-                            >
-
-                        </div>
-
-
-                        <!-- Buttons -->
-                        <div class="d-flex gap-2 flex-wrap">
-
-                            <button
-                                type="submit"
-                                class="btn btn-danger px-4"
-                            >
-                                <i class="fa-solid fa-calendar-check me-2"></i>
-                                Confirm Booking
-                            </button>
-
-                            <a
-                                href="/listing/<%= listing._id %>"
-                                class="btn btn-outline-secondary px-4"
-                            >
-                                <i class="fa-solid fa-arrow-left me-2"></i>
-                                Cancel
-                            </a>
-
-                        </div>
-
-                    </form>
-
-                </div>
+                </form>
 
             </div>
 
@@ -157,3 +169,141 @@
     </div>
 
 </div>
+
+
+<script>
+
+const checkAvailabilityBtn =
+    document.getElementById("checkAvailabilityBtn");
+
+const confirmBookingBtn =
+    document.getElementById("confirmBookingBtn");
+
+const availabilityMessage =
+    document.getElementById("availabilityMessage");
+
+const checkIn =
+    document.getElementById("checkIn");
+
+const checkOut =
+    document.getElementById("checkOut");
+
+
+// ========================================
+// CHECK AVAILABILITY
+// ========================================
+
+checkAvailabilityBtn.addEventListener("click", async () => {
+
+    const start = checkIn.value;
+    const end = checkOut.value;
+
+    // Reset
+    availabilityMessage.className =
+        "alert d-none";
+
+    confirmBookingBtn.disabled = true;
+
+
+    // Check dates entered
+    if (!start || !end) {
+
+        availabilityMessage.className =
+            "alert alert-danger";
+
+        availabilityMessage.textContent =
+            "Please select check-in and check-out dates.";
+
+        return;
+    }
+
+
+    // Check date order
+    if (end <= start) {
+
+        availabilityMessage.className =
+            "alert alert-danger";
+
+        availabilityMessage.textContent =
+            "Check-out must be after check-in.";
+
+        return;
+    }
+
+
+    // Loading
+    availabilityMessage.className =
+        "alert alert-info";
+
+    availabilityMessage.textContent =
+        "Checking availability...";
+
+
+    try {
+
+        const response = await fetch(
+            `/booking/<%= listing._id %>/availability?checkIn=${encodeURIComponent(start)}&checkOut=${encodeURIComponent(end)}`
+        );
+
+        const result = await response.json();
+
+
+        if (result.available) {
+
+            availabilityMessage.className =
+                "alert alert-success";
+
+            availabilityMessage.textContent =
+                "✅ " + result.message;
+
+            confirmBookingBtn.disabled = false;
+
+        } else {
+
+            availabilityMessage.className =
+                "alert alert-danger";
+
+            availabilityMessage.textContent =
+                "❌ " + result.message;
+
+            confirmBookingBtn.disabled = true;
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Availability check error:",
+            error
+        );
+
+        availabilityMessage.className =
+            "alert alert-danger";
+
+        availabilityMessage.textContent =
+            "Unable to check availability. Please try again.";
+
+        confirmBookingBtn.disabled = true;
+
+    }
+
+});
+
+
+// ========================================
+// RESET AVAILABILITY WHEN DATES CHANGE
+// ========================================
+
+checkIn.addEventListener("change", resetAvailability);
+checkOut.addEventListener("change", resetAvailability);
+
+function resetAvailability() {
+
+    confirmBookingBtn.disabled = true;
+
+    availabilityMessage.className =
+        "alert d-none";
+
+}
+
+</script>

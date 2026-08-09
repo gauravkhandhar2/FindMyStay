@@ -6,7 +6,12 @@ const Listing = require("../models/app");
 
 const wrapAsync = require("../utils/wrapAsync");
 const ExpressError = require("../utils/ExpressError");
-const { isLoggedIn } = require("../utils/middleware");
+
+const {
+    isLoggedIn,
+    isHost
+} = require("../utils/middleware");
+
 
 // ========================================
 // VALIDATE LISTING
@@ -114,24 +119,61 @@ router.get("/", wrapAsync(async (req, res) => {
 
 // ========================================
 // NEW LISTING FORM
+// HOST ONLY
 // ========================================
 
-router.get("/new", isLoggedIn, (req, res) => {
+router.get("/new", isHost, (req, res) => {
+
+
+
+
+    console.log(
+        "NEW LISTING USER:",
+        req.user.username,
+        "ROLE:",
+        req.user.role
+    );
+
     res.render("listing/form");
+
 });
 
+// ========================================
+// MY LISTINGS
+// HOST ONLY
+// ========================================
+
+router.get(
+    "/my-listings",
+    isHost,
+    wrapAsync(async (req, res) => {
+
+        const listings = await Listing.find({
+            owner: req.user._id
+        });
+
+        res.render("listing/my-listings", {
+            listings
+        });
+
+    })
+);
 
 // ========================================
 // CREATE NEW LISTING
+// HOST ONLY
 // ========================================
 
 router.post(
     "/",
-    isLoggedIn,
+    isHost,
     validateListing,
     wrapAsync(async (req, res) => {
 
-        const listing = new Listing(req.body.listing);
+        const listing = new Listing({
+            ...req.body.listing,
+            owner: req.user._id
+        });
 
         await listing.save();
 
@@ -164,17 +206,33 @@ router.get(
 
 // ========================================
 // EDIT LISTING FORM
+// HOST + OWNER ONLY
 // ========================================
 
 router.get(
     "/:id/edit",
-    isLoggedIn,
+    isHost,
     wrapAsync(async (req, res) => {
 
         const li = await Listing.findById(req.params.id);
 
         if (!li) {
             throw new ExpressError(404, "Listing not found");
+        }
+
+        // Check ownership
+        if (!li.owner) {
+            throw new ExpressError(
+                403,
+                "This listing has no owner."
+            );
+        }
+
+        if (!li.owner.equals(req.user._id)) {
+            throw new ExpressError(
+                403,
+                "Access denied. You can only edit your own listings."
+            );
         }
 
         res.render("listing/edit", { li });
@@ -185,15 +243,37 @@ router.get(
 
 // ========================================
 // UPDATE LISTING
+// HOST + OWNER ONLY
 // ========================================
 
 router.put(
     "/:id",
-    isLoggedIn,
+    isHost,
     validateListing,
     wrapAsync(async (req, res) => {
 
-        const updatedListing = await Listing.findByIdAndUpdate(
+        const li = await Listing.findById(req.params.id);
+
+        if (!li) {
+            throw new ExpressError(404, "Listing not found");
+        }
+
+        // Check ownership
+        if (!li.owner) {
+            throw new ExpressError(
+                403,
+                "This listing has no owner."
+            );
+        }
+
+        if (!li.owner.equals(req.user._id)) {
+            throw new ExpressError(
+                403,
+                "Access denied. You can only update your own listings."
+            );
+        }
+
+        await Listing.findByIdAndUpdate(
             req.params.id,
             req.body.listing,
             {
@@ -201,10 +281,6 @@ router.put(
                 runValidators: true
             }
         );
-
-        if (!updatedListing) {
-            throw new ExpressError(404, "Listing not found");
-        }
 
         res.redirect(`/listing/${req.params.id}`);
 
@@ -214,20 +290,36 @@ router.put(
 
 // ========================================
 // DELETE LISTING
+// HOST + OWNER ONLY
 // ========================================
 
 router.delete(
     "/:id",
-    isLoggedIn,
+    isHost,
     wrapAsync(async (req, res) => {
 
-        const deletedListing = await Listing.findByIdAndDelete(
-            req.params.id
-        );
+        const li = await Listing.findById(req.params.id);
 
-        if (!deletedListing) {
+        if (!li) {
             throw new ExpressError(404, "Listing not found");
         }
+
+        // Check ownership
+        if (!li.owner) {
+            throw new ExpressError(
+                403,
+                "This listing has no owner."
+            );
+        }
+
+        if (!li.owner.equals(req.user._id)) {
+            throw new ExpressError(
+                403,
+                "Access denied. You can only delete your own listings."
+            );
+        }
+
+        await Listing.findByIdAndDelete(req.params.id);
 
         res.redirect("/listing");
 

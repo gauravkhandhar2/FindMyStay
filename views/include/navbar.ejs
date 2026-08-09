@@ -33,16 +33,8 @@
 
       <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
 
-        <!-- HOME -->
-        <li class="nav-item">
-          <a
-            class="nav-link"
-            href="/listing"
-          >
-            <i class="fa-solid fa-house me-1"></i>
-            Home
-          </a>
-        </li>
+
+        
 
 
         <!-- ALL LISTINGS -->
@@ -57,20 +49,35 @@
         </li>
 
 
-        <% if (currentUser) { %>
+      <% if (currentUser) { %>
 
-          <!-- ADD NEW -->
-          <li class="nav-item">
+    <!-- HOST ONLY: ADD NEW -->
+    <% if (currentUser.role === "host") { %>
+        <li class="nav-item">
             <a
-              class="nav-link"
-              href="/listing/new"
+                class="nav-link"
+                href="/listing/new"
             >
-              <i class="fa-solid fa-plus me-1"></i>
-              Add New
+                <i class="fa-solid fa-plus me-1"></i>
+                Add New
             </a>
-          </li>
+        </li>
 
-          <!-- My Bookings -->
+        <!-- MY LISTINGS -->
+        <li class="nav-item">
+            <a
+                class="nav-link"
+                href="/listing/my-listings"
+            >
+                <i class="fa-solid fa-house me-1"></i>
+                My Listings
+            </a>
+        </li>
+    <% } %>
+
+    <!-- My Bookings -->
+
+  <!-- My Bookings -->
 <li class="nav-item">
   <a
     class="nav-link"

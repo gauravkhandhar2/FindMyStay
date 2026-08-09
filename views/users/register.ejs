@@ -1,190 +1,274 @@
 <% layout("layouts/boilerplate") -%>
 
-<div class="row justify-content-center mt-5 mb-5">
+<div class="card shadow-sm border-0 p-4">
 
-    <div class="col-md-5 col-lg-4">
+    <!-- Header -->
 
-        <div class="card shadow-sm border-0 p-4">
+    <div class="text-center mb-4">
 
-            <!-- Header -->
-            <div class="text-center mb-4">
+        <div class="mb-3">
+            <i
+                class="fa-solid fa-house text-danger"
+                style="font-size: 2rem;"
+            ></i>
+        </div>
 
-                <div class="mb-3">
-                    <i
-                        class="fa-solid fa-house text-danger"
-                        style="font-size: 2rem;"
-                    ></i>
+        <h2 class="fw-bold mb-1">
+            Create Your Account
+        </h2>
+
+        <p class="text-muted mb-0">
+            Join FindMyStay and discover your next stay
+        </p>
+
+    </div>
+
+
+    <!-- Error -->
+
+    <% if (typeof error !== "undefined" && error) { %>
+
+        <div
+            class="alert alert-danger alert-dismissible fade show"
+            role="alert"
+        >
+
+            <div class="d-flex align-items-start">
+
+                <i
+                    class="fa-solid fa-circle-exclamation me-2 mt-1"
+                ></i>
+
+                <div>
+
+                    <strong>
+                        Registration failed
+                    </strong>
+
+                    <br>
+
+                    <small>
+                        <%= error %>
+                    </small>
+
                 </div>
-
-                <h2 class="fw-bold mb-1">
-                    Create Your Account
-                </h2>
-
-                <p class="text-muted mb-0">
-                    Join FindMyStay and discover your next stay
-                </p>
 
             </div>
 
+            <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+            ></button>
 
-            <!-- Error Message -->
+        </div>
 
-            <% if (typeof error !== "undefined" && error) { %>
-
-                <div
-                    class="alert alert-danger alert-dismissible fade show"
-                    role="alert"
-                >
-
-                    <div class="d-flex align-items-start">
-
-                        <i
-                            class="fa-solid fa-circle-exclamation me-2 mt-1"
-                        ></i>
-
-                        <div>
-                            <strong>Registration failed</strong>
-                            <br>
-
-                            <small>
-                                <%= error %>
-                            </small>
-                        </div>
-
-                    </div>
-
-                    <button
-                        type="button"
-                        class="btn-close"
-                        data-bs-dismiss="alert"
-                    ></button>
-
-                </div>
-
-            <% } %>
+    <% } %>
 
 
-            <!-- Registration Form -->
+    <!-- Registration Form -->
 
-            <form method="POST" action="/register">
-
-                <!-- Username -->
-
-                <div class="mb-3">
-
-                    <label class="form-label fw-semibold">
-                        Username
-                    </label>
-
-                    <div class="input-group">
-
-                        <span class="input-group-text bg-white">
-                            <i class="fa-solid fa-user text-muted"></i>
-                        </span>
-
-                        <input
-                            type="text"
-                            name="username"
-                            class="form-control"
-                            placeholder="Enter username"
-                            value="<%= typeof username !== 'undefined' ? username : '' %>"
-                            required
-                        >
-
-                    </div>
-
-                </div>
+    <form method="POST" action="/register">
 
 
-                <!-- Email -->
+        <!-- Username -->
 
-                <div class="mb-3">
+        <div class="mb-3">
 
-                    <label class="form-label fw-semibold">
-                        Email
-                    </label>
+            <label class="form-label fw-semibold">
+                Username
+            </label>
 
-                    <div class="input-group">
+            <div class="input-group">
 
-                        <span class="input-group-text bg-white">
-                            <i class="fa-solid fa-envelope text-muted"></i>
-                        </span>
-
-                        <input
-                            type="email"
-                            name="email"
-                            class="form-control"
-                            placeholder="Enter email"
-                            value="<%= typeof email !== 'undefined' ? email : '' %>"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- Password -->
-
-                <div class="mb-4">
-
-                    <label class="form-label fw-semibold">
-                        Password
-                    </label>
-
-                    <div class="input-group">
-
-                        <span class="input-group-text bg-white">
-                            <i class="fa-solid fa-lock text-muted"></i>
-                        </span>
-
-                        <input
-                            type="password"
-                            name="password"
-                            class="form-control"
-                            placeholder="Create password"
-                            required
-                        >
-
-                    </div>
-
-                </div>
-
-
-                <!-- Register Button -->
-
-                <button
-                    type="submit"
-                    class="btn btn-danger w-100 py-2 fw-semibold"
-                >
-
-                    <i class="fa-solid fa-user-plus me-2"></i>
-
-                    Create Account
-
-                </button>
-
-            </form>
-
-
-            <!-- Login -->
-
-            <div class="text-center mt-4">
-
-                <span class="text-muted">
-                    Already have an account?
+                <span class="input-group-text bg-white">
+                    <i class="fa-solid fa-user text-muted"></i>
                 </span>
 
-                <a
-                    href="/login"
-                    class="text-danger fw-semibold text-decoration-none"
+                <input
+                    type="text"
+                    name="username"
+                    class="form-control"
+                    placeholder="Enter username"
+                    value="<%= typeof username !== 'undefined' ? username : '' %>"
+                    required
                 >
-                    Login
-                </a>
 
             </div>
 
         </div>
+
+
+        <!-- Email -->
+
+        <div class="mb-3">
+
+            <label class="form-label fw-semibold">
+                Email
+            </label>
+
+            <div class="input-group">
+
+                <span class="input-group-text bg-white">
+                    <i class="fa-solid fa-envelope text-muted"></i>
+                </span>
+
+                <input
+                    type="email"
+                    name="email"
+                    class="form-control"
+                    placeholder="Enter email"
+                    value="<%= typeof email !== 'undefined' ? email : '' %>"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- Account Type -->
+
+        <div class="mb-4">
+
+            <label class="form-label fw-semibold">
+                Account Type
+            </label>
+
+            <div class="row g-2">
+
+
+                <!-- Guest -->
+
+                <div class="col-6">
+
+                    <input
+                        type="radio"
+                        class="btn-check"
+                        name="role"
+                        id="guestRole"
+                        value="guest"
+                        <%= (!role || role === "guest") ? "checked" : "" %>
+                    >
+
+                    <label
+                        class="btn btn-outline-danger w-100 py-3"
+                        for="guestRole"
+                    >
+
+                        <i
+                            class="fa-solid fa-user fa-lg d-block mb-2"
+                        ></i>
+
+                        <strong>
+                            Guest
+                        </strong>
+
+                        <small class="d-block text-muted">
+                            Book stays
+                        </small>
+
+                    </label>
+
+                </div>
+
+
+                <!-- Host -->
+
+                <div class="col-6">
+
+                    <input
+                        type="radio"
+                        class="btn-check"
+                        name="role"
+                        id="hostRole"
+                        value="host"
+                        <%= role === "host" ? "checked" : "" %>
+                    >
+
+                    <label
+                        class="btn btn-outline-danger w-100 py-3"
+                        for="hostRole"
+                    >
+
+                        <i
+                            class="fa-solid fa-house-user fa-lg d-block mb-2"
+                        ></i>
+
+                        <strong>
+                            Host
+                        </strong>
+
+                        <small class="d-block text-muted">
+                            List properties
+                        </small>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Password -->
+
+        <div class="mb-4">
+
+            <label class="form-label fw-semibold">
+                Password
+            </label>
+
+            <div class="input-group">
+
+                <span class="input-group-text bg-white">
+                    <i class="fa-solid fa-lock text-muted"></i>
+                </span>
+
+                <input
+                    type="password"
+                    name="password"
+                    class="form-control"
+                    placeholder="Create password"
+                    required
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- Register -->
+
+        <button
+            type="submit"
+            class="btn btn-danger w-100 py-2 fw-semibold"
+        >
+
+            <i class="fa-solid fa-user-plus me-2"></i>
+
+            Create Account
+
+        </button>
+
+    </form>
+
+
+    <!-- Login -->
+
+    <div class="text-center mt-4">
+
+        <span class="text-muted">
+            Already have an account?
+        </span>
+
+        <a
+            href="/login"
+            class="text-danger fw-semibold text-decoration-none"
+        >
+            Login
+        </a>
 
     </div>
 

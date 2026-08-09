@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const listingSchema = new mongoose.Schema({
+
     title: {
         type: String,
         required: true
@@ -31,6 +32,20 @@ const listingSchema = new mongoose.Schema({
         required: true
     },
 
+    // ========================================
+    // LISTING OWNER
+    // ========================================
+
+    owner: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+
+    // ========================================
+    // REVIEWS
+    // ========================================
+
     reviews: [
         {
             type: mongoose.Schema.Types.ObjectId,
@@ -38,12 +53,17 @@ const listingSchema = new mongoose.Schema({
         }
     ],
 
+    // ========================================
+    // WISHLIST
+    // ========================================
+
     wishlist: [
-    {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Listing"
-    }
-]
+        {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Listing"
+        }
+    ]
+
 });
 
 module.exports = mongoose.model("Listing", listingSchema);
