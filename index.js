@@ -78,6 +78,41 @@ app.use((req, res, next) => {
     next();
 });
 
+/* MongoDB connection */
+let mongoConnection;
+
+async function connectDB() {
+    if (mongoose.connection.readyState === 1) {
+        return;
+    }
+
+    if (!mongoConnection) {
+        mongoConnection = mongoose
+            .connect(MONGO_URL)
+            .then(() => {
+                console.log("MongoDB connected");
+            })
+            .catch((error) => {
+                mongoConnection = null;
+                console.error("MongoDB connection failed:", error);
+                throw error;
+            });
+    }
+
+    await mongoConnection;
+}
+
+/* Connect MongoDB before handling requests */
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
+
+
 /* Home */
 
 app.get(
@@ -126,40 +161,6 @@ app.use((error, req, res, next) => {
     });
 });
 
-
-/* MongoDB connection */
-let mongoConnection;
-
-async function connectDB() {
-    if (mongoose.connection.readyState === 1) {
-        return;
-    }
-
-    if (!mongoConnection) {
-        mongoConnection = mongoose
-            .connect(MONGO_URL)
-            .then(() => {
-                console.log("MongoDB connected");
-            })
-            .catch((error) => {
-                mongoConnection = null;
-                console.error("MongoDB connection failed:", error);
-                throw error;
-            });
-    }
-
-    await mongoConnection;
-}
-
-/* Connect MongoDB before handling requests */
-app.use(async (req, res, next) => {
-    try {
-        await connectDB();
-        next();
-    } catch (error) {
-        next(error);
-    }
-});
 
 /* Start application locally */
 if (require.main === module) {
