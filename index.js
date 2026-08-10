@@ -127,7 +127,6 @@ app.use((error, req, res, next) => {
 });
 
 /* Start application */
-
 async function startServer() {
     try {
         await mongoose.connect(MONGO_URL);
@@ -145,4 +144,10 @@ async function startServer() {
     }
 }
 
-startServer();
+// Start server when running locally
+if (require.main === module) {
+    startServer();
+}
+
+// Export Express app for Vercel
+module.exports = app;
