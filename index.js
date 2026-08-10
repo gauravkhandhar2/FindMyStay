@@ -126,20 +126,29 @@ app.use((error, req, res, next) => {
     });
 });
 
-/* Start application */
 
 /* MongoDB connection */
-let isMongoConnected = false;
+let mongoConnection;
 
 async function connectDB() {
-    if (isMongoConnected && mongoose.connection.readyState === 1) {
+    if (mongoose.connection.readyState === 1) {
         return;
     }
 
-    await mongoose.connect(MONGO_URL);
+    if (!mongoConnection) {
+        mongoConnection = mongoose
+            .connect(MONGO_URL)
+            .then(() => {
+                console.log("MongoDB connected");
+            })
+            .catch((error) => {
+                mongoConnection = null;
+                console.error("MongoDB connection failed:", error);
+                throw error;
+            });
+    }
 
-    isMongoConnected = true;
-    console.log("MongoDB connected");
+    await mongoConnection;
 }
 
 /* Connect MongoDB before handling requests */
@@ -148,31 +157,13 @@ app.use(async (req, res, next) => {
         await connectDB();
         next();
     } catch (error) {
-        console.error("MongoDB connection failed:", error);
         next(error);
     }
 });
 
 /* Start application locally */
-async function startServer() {
-    try {
-        await connectDB();
-
-        app.listen(PORT, () => {
-            console.log(
-                `Server running at http://localhost:${PORT}`
-            );
-        });
-    } catch (error) {
-        console.error("MongoDB connection failed:", error);
-        process.exit(1);
-    }
-}
-
-/* Start server when running locally */
 if (require.main === module) {
-    startServer();
+    app.listen(PORT, () => {
+        console.log(`Server running at http://localhost:${PORT}`);
+    });
 }
-
-/* Export Express app for Vercel */
-module.exports = app;
